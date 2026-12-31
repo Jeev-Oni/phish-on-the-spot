@@ -49,12 +49,12 @@ a{color:inherit;text-decoration:none}
 
 /* Game bar: teal belongs to the game, dark belongs to the app being imitated */
 .game{min-height:100vh;display:flex;flex-direction:column}
-.gamebar{display:flex;align-items:center;gap:24px;height:56px;padding:0 max(20px,50% - 500px);background:var(--sea);color:#fff;position:sticky;top:0;z-index:4}
+.gamebar{display:flex;align-items:center;gap:24px;height:48px;padding:0 max(20px,50% - 500px);background:var(--sea);color:#fff;position:sticky;top:0;z-index:4}
 .gamebar :focus-visible{outline-color:#fff}
 .home{display:flex;align-items:center;gap:10px;font-weight:600;min-height:44px}
 .week{flex:1;display:flex;justify-content:center;gap:4px;height:100%}
 .week li{display:flex}
-.week a,.week .day{display:flex;align-items:center;flex-direction:column;justify-content:center;min-width:72px;padding:0 8px;line-height:1.3;color:#b3d6da}
+.week a,.week .day{display:flex;align-items:center;flex-direction:column;justify-content:center;min-width:72px;padding:0 8px;line-height:1.25;color:#b3d6da}
 .week a{color:var(--foam)}
 .week a:hover span{text-decoration:underline}
 .week i{font-style:normal;color:var(--buoy)}
@@ -75,18 +75,18 @@ a{color:inherit;text-decoration:none}
 .daycard :focus-visible{outline-color:#fff}
 
 /* The app being imitated */
-.appbar{display:flex;align-items:center;gap:12px;height:56px;padding:0 24px;background:var(--chrome)}
-.appbar .ic{width:30px;height:30px}
+.appbar{display:flex;align-items:center;gap:12px;height:44px;padding:0 24px;background:var(--chrome)}
+.appbar>.ic{width:26px;height:26px}
 .appbar b{font-size:1.15rem;font-weight:500}
-.appbar span{margin-left:auto;color:var(--muted)}
+.appbar .count{margin-left:auto;color:var(--muted)}
 .screen{flex:1;background:var(--panel);display:flex;flex-direction:column}
 .res{font-size:.88rem;font-weight:600;flex:none}
 .res.good{color:#81d695}.res.bad{color:#ffa79f}
-.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding-right:12px}
-.back:hover{text-decoration:underline}
+.back{display:flex;align-items:center;gap:8px;min-height:44px;padding-right:16px}
+.back:hover span{text-decoration:underline}
 
 /* An open message. The right column holds the pop-up, then the descriptions. */
-.sheet{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 390px}
+.sheet{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 420px}
 .msg{min-width:0}
 .msg [data-m]{scroll-margin:120px}
 .lnk{color:#0b57d0;text-decoration:underline;text-align:left;overflow-wrap:anywhere}
@@ -101,7 +101,8 @@ a{color:inherit;text-decoration:none}
 /* Answer pop-up */
 .ask{position:fixed;right:max(28px,50% - 492px);bottom:24px;width:340px;max-height:calc(100vh - 150px);overflow:auto;background:#1e1f20;border-radius:14px;padding:18px;box-shadow:0 10px 36px rgba(0,0,0,.45);z-index:5}
 .known b{color:var(--buoy)}
-.sheet>.known{padding:12px 16px;border-radius:8px;margin:16px 24px 0;background:var(--chrome)}
+.sheet>.known{padding:9px 14px;border-radius:14px;background:var(--chrome);line-height:1.4}
+.sheet>.known p{display:inline;margin-left:8px}
 .ask .known{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px;overflow-wrap:break-word}
 .ask h2{font-size:1.12rem;line-height:1.4;margin-bottom:12px;outline:0}
 .ask .pick{display:flex;gap:10px}
@@ -117,7 +118,7 @@ a{color:inherit;text-decoration:none}
 .btn:disabled{background:var(--raise);color:var(--muted);cursor:default}
 
 /* Boxes, lines and descriptions */
-.mark{position:relative;outline:3px solid var(--c)!important;outline-offset:3px!important}
+.mark{position:relative;border-radius:5px;outline:3px solid var(--c)!important;outline-offset:3px!important}
 .mark.pick,.lines .pick{--c:var(--pick,var(--buoy))}
 .mark.bad,.notes .bad,.lines .bad{--c:var(--bad)}
 .mark.good,.notes .good,.lines .good{--c:var(--good)}
@@ -126,34 +127,32 @@ a{color:inherit;text-decoration:none}
 .mark[data-n]::before{content:attr(data-n);position:absolute;left:-20px;top:-16px;z-index:1}
 .lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke-width:3;stroke-linejoin:round;z-index:2}
 .lines path{stroke:var(--c)}
-.notes li{position:absolute;right:28px;width:300px;display:flex;gap:10px;padding:12px 16px 12px 14px;border-left:3px solid var(--c);background:var(--bad-bg);color:var(--ink);line-height:1.45}
+.notes li{display:flex;gap:10px;padding:7px 12px;border:2px solid var(--c);border-radius:14px;background:var(--bad-bg);color:var(--ink);line-height:1.4}
 .notes .good{background:var(--good-bg)}
 .notes .neutral{background:var(--gray-bg)}
 .notes .num{flex:none}
-.verdict{padding:16px 32px 18px;color:#fff;outline:0}
+.verdict{display:flex;align-items:center;gap:4px 28px;padding:10px 32px;color:#fff;outline:0}
 .verdict.good{background:var(--good)}.verdict.bad{background:#8c1d18}
-.verdict h2{font-size:1.35rem;line-height:1.35}
-.verdict p{max-width:75ch;margin-top:4px}
+.verdict h2{font-size:1.2rem;line-height:1.35;flex:none}
+.verdict p{line-height:1.45}
 /* The explanation right after an answer. playNotes() adds "on" to each part in turn. */
-.playing .mark[data-n],.playing .mark[data-n]::before,.playing .notes li,.playing .lines path{transition:all .3s ease-out}
+.playing .mark[data-n],.playing .mark[data-n]::before{transition:all .3s ease-out}
 .playing .mark[data-n]:not(.on){outline-color:transparent!important;outline-offset:12px!important}
 .playing .mark[data-n]:not(.on)::before{transform:scale(0)}
 .playing .lines path{stroke-dasharray:1;transition:stroke-dashoffset .4s .2s ease-in-out}
 .playing .lines path:not(.on){stroke-dashoffset:1}
-.playing .notes li{transition-delay:.45s}
-.playing .notes li:not(.on){opacity:0;transform:translateX(-18px)}
 
-.tip{padding:22px 32px 0}
-.tip h2{font-size:1.1rem;color:var(--buoy)}
-.tip p{max-width:70ch}
-/* Beside Next: how many notes are still off screen */
+.tip h2{font-size:1rem;color:var(--buoy)}
+.tip p{line-height:1.45}
+/* Beside Next: the next note, or how many are still off screen */
 .unread{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;background:var(--buoy);color:#2d2000;white-space:nowrap}
 .unread:hover{background:#ffd97f}
 .unread .ic{width:18px;height:18px;transform:rotate(-90deg)}
 
 /* The Next button never leaves the screen */
-.after{display:contents}
-.next{position:sticky;bottom:0;z-index:3;display:flex;justify-content:flex-end;gap:12px;padding:12px 28px;margin-top:auto;background:var(--raise);border-top:1px solid #5a5d60}
+.prev{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;flex:none}
+.prev:hover{background:#4a4d50}
+.next{position:sticky;bottom:0;z-index:3;display:flex;justify-content:flex-end;gap:12px;padding:10px 28px;margin-top:auto;background:var(--raise);border-top:1px solid #5a5d60}
 
 /* Results */
 .results{max-width:700px;padding:44px 32px 64px;margin:0 auto;width:100%}
@@ -177,20 +176,39 @@ textarea{display:block;width:100%;background:var(--panel);border:1px solid var(-
    This keeps the lines short. Chat lists and the browser window need the wider column. */
 @media (min-width:1101px){
   .screen:not(:has(.chats,.rail,.win)) .sheet{grid-template-columns:570px minmax(0,1fr)}
-  .screen:not(:has(.chats,.rail,.win)) :is(.notes li,.known){width:400px}
+  .screen:not(:has(.chats,.rail,.win)) :is(.notes li,.sheet>.known){width:400px}
+  .notes li,.sheet>.known{position:absolute;right:18px;width:356px}
+  /* A link's address fits beside its button */
+  :is(.cta,.file)+.goes{display:inline-block;margin:4px 0;vertical-align:middle}
+  :is(.cta,.file):has(+.goes){margin-right:12px}
   /* What the player knew sits above the notes, so the message starts higher */
-  .sheet>.known{position:absolute;top:16px;right:28px;width:300px;margin:0}
+  .sheet>.known{top:10px}
+  .playing .notes li{transition:all .3s .45s ease-out}
+  .playing .notes li:not(.on){opacity:0;transform:translateX(-18px)}
   /* The advice shares the bar with the button */
-  .after{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;gap:32px;padding:12px 28px 12px 32px;background:var(--raise);border-top:1px solid #5a5d60}
-  .after .tip{flex:1;padding:0}
+  .after{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;gap:28px;padding:10px 28px 10px 32px;background:var(--raise);border-top:1px solid #5a5d60}
+  .after .tip{flex:1;display:flex;align-items:center;gap:24px}
+  .tip h2{flex:none}
   .after .next{position:static;padding:0;margin:0;border:0;background:none}
 }
 @media (max-width:1100px){
-  .sheet{display:block}
+  .sheet{display:flex;flex-direction:column}
   .lines{display:none}
-  .notes{padding:8px 24px 24px;background:var(--panel)}
-  .notes li{position:static;width:auto;margin-top:12px}
-  .screen:is([data-step=ask],[data-step=clue]){padding-bottom:400px}
+  .screen:is([data-step=ask],[data-step=clue]){padding-bottom:var(--sheet,400px)}
+  /* One note at a time, above the Next button */
+  .screen[data-step=review]{padding-bottom:200px}
+  .sheet>.known{order:1;margin:0 24px 20px}
+  .after{position:fixed;left:0;right:0;bottom:0;z-index:3}
+  .next{position:static}
+  .notes{position:fixed;left:0;right:0;bottom:65px;z-index:3}
+  .notes li{margin:0 12px 10px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+  .tip{padding:14px 24px;border-top:1px solid #5a5d60}
+  .after:has(.tip.turn) .next{border-top:0;padding-top:0}
+  .tip{background:var(--raise)}
+  :is(.notes li,.tip):not(.turn){display:none}
+  .notes .turn,.tip.turn{animation:rise .3s ease-out}
+  .mark.turn{outline-width:5px!important}
+  .mark.turn::before{transform:scale(1.3)}
 }
 @media (max-width:760px){
   .start{grid-template-columns:minmax(0,1fr);gap:36px;padding-top:36px}
@@ -202,21 +220,30 @@ textarea{display:block;width:100%;background:var(--panel);border:1px solid var(-
   .week li{flex:1 1 0;min-width:0}
   .week a,.week .day{flex:1;min-width:0;padding:0;font-size:.85rem}
   .week small{font-size:.75rem;letter-spacing:-.02em;white-space:nowrap}
-  .appbar{height:48px;padding:0 16px}
+  .appbar{gap:10px;padding:0 16px 0 8px}
+  .appbar:not(:has(.back)){padding-left:16px}
+  .back{width:44px;justify-content:center;padding:0}.back span{display:none}
   .ask{left:0;right:0;bottom:0;width:auto;max-height:62vh;border-radius:16px 16px 0 0;padding:14px 16px 16px}
   .clue label{min-height:44px;margin-bottom:6px}
-  .verdict,.tip{padding-left:16px;padding-right:16px}
-  .notes{padding:4px 16px 20px}
-  .sheet>.known{margin:12px 16px 0}
-  .tip{padding-bottom:20px}
+  .verdict{display:block;padding:10px 16px}
+  .tip{padding:14px 16px}
+  .sheet>.known{margin:0 16px 20px}
   .next{padding:10px 16px}.next .btn{flex:1;padding-left:12px;padding-right:12px}
   .results{padding:28px 16px 40px}
   .growth li{grid-template-columns:1fr auto}.growth .pips{grid-row:2;grid-column:1/-1}
   .status{display:none}
 }
-@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@keyframes rise{from{transform:translateY(24px);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.notes .turn,.tip.turn{animation:none}}
 /* A phone on its side: the pop-up sits beside the message, never on top of it */
 @media (max-height:500px) and (min-width:600px) and (max-width:1100px){
   .screen:is([data-step=ask],[data-step=clue]){padding:0 306px 0 0}
+  .verdict{display:block;padding:10px 24px}
+  .screen[data-step=review]{padding:0 306px 65px 0}
+  .notes{left:auto;right:8px;bottom:65px;width:290px}
+  .notes li{margin:0 0 8px}
+  .after:has(.tip.turn){left:auto;right:0;width:306px}
   .ask{left:auto;right:8px;bottom:8px;width:290px;max-height:calc(100vh - 124px);padding:12px 14px;border-radius:14px}
 }
+/* Short windows: the older messages are only scenery, so they go first */
+@media (max-height:780px){.old,.rows+.tab,.label{display:none!important}}

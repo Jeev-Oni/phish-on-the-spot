@@ -43,7 +43,6 @@ APPS.email = (() => {
         <dl id="details" hidden>
           <dt>From</dt><dd><span data-m="from">${esc(e.address)}</span></dd>
           <dt>To</dt><dd>${esc(state.name)}</dd>
-          <dt>Date</dt><dd>${dateOf(e, true)}</dd>
         </dl>
         <div class="body">${fill(e.body)}</div>
       </article>`;

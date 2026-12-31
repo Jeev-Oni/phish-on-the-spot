@@ -115,7 +115,7 @@ function showDay(r) {
   if (!r.bonus && state.arrived !== r.id) { state.arrived = r.id; save(); Morning.play(r); }
 }
 
-const appbar = (app, right) => `<header class="appbar">${icon(app.icon)}<b>${app.name}</b><span>${right}</span></header>`;
+const appbar = (app, right, back) => `<header class="appbar">${back ? `<a class="back" href="#${back}" aria-label="Back">${icon("back")}<span>Back</span></a>` : ""}${icon(app.icon)}<b>${app.name}</b><span class="count">${right}</span></header>`;
 
 function showApp(r) {
   const app = APPS[r.app], list = listOf(r), n = count(list, finished);
@@ -138,7 +138,7 @@ function showMessage(s, round) {
   const context = `<b>What you know</b><p>${esc(s.context)}</p>`;
   const back = !round ? "" : round.app ? "app/" + round.id : canReview(round) ? "results" : "";
 
-  $("panel").innerHTML = `${appbar(app, round ? `${round.title}: ${all.indexOf(s) + 1} of ${all.length}` : "Practice")}
+  $("panel").innerHTML = `${appbar(app, round ? `${round.title}: ${all.indexOf(s) + 1} of ${all.length}` : "Practice", back)}
     <div class="screen ${s.app}" data-step="${step}">
     ${step === "review" ? `<section class="verdict ${ok ? "good" : "bad"}" id="verdict" tabindex="-1">
       <h2>${ok ? "✓ Correct." : "✕ Not quite."} This ${app.one} is ${s.isPhishing ? "phishing" : "legit"}.</h2>
@@ -146,14 +146,13 @@ function showMessage(s, round) {
     <div class="sheet" id="sheet">
       ${step === "review" ? `<div class="known">${context}</div>` : ""}
       <div class="msg" id="msg">
-        ${back ? `<a class="back" href="#${back}">${icon("back")}Back</a>` : ""}
         ${app.open(s, list)}
       </div>
-      ${step === "review" ? `<ol class="notes" id="notes"></ol>` : ""}
+      ${step === "review" ? `<ol class="notes" id="notes" aria-live="polite"></ol>` : ""}
       <svg class="lines" id="lines" aria-hidden="true"></svg>
     </div>
-    ${step === "review" ? `<div class="${round ? "after" : ""}"><section class="tip"><h2>If this happens to you</h2><p>${esc(s.tip)}</p></section>
-      ${round ? `<div class="next"><button class="btn unread" id="more" hidden></button><button class="btn" id="onward">${nextText(s, round)}</button></div>` : ""}</div>` : ""}
+    ${step === "review" ? `<div class="after"><section class="tip" id="tip"><h2>If this happens to you</h2><p>${esc(s.tip)}</p></section>
+      ${round ? `<div class="next"><button class="prev" id="prev" aria-label="Previous note" title="Previous note" hidden>${icon("back")}</button><button class="btn unread" id="more" hidden></button><button class="btn" id="onward">${nextText(s, round)}</button></div>` : ""}</div>` : ""}
     </div>
     ${step === "ask" ? `<section class="ask" id="ask" aria-label="Your answer">
         <div class="known">${context}</div>
@@ -169,6 +168,7 @@ function showMessage(s, round) {
   if (step !== "ask") openEverything();
   if (step === "ask") $("ask").querySelectorAll("[data-answer]").forEach(b => b.onclick = () => answer(s, b.dataset.answer === "1"));
   if (step === "clue") pickClue(s);
+  fitSheet();
   if (step === "review") {
     explain(s);
     if ($("onward")) $("onward").onclick = () => { const n = nextOf(s, round); n ? go("m/" + n.id) : onward(); };
@@ -228,7 +228,8 @@ function line(el, to, cls, lane = 0) {
   const words = el.nextSibling?.textContent.trim() && [...next.getClientRects()].some(n => n.width > 2 && n.top < r.bottom - 4 && n.bottom > r.top + 4 && n.left >= r.right - 2);
   const x = r.right - o.left + 5, y = (words ? r.bottom + 4 : r.top + r.height / 2) - o.top;
   const ty = Math.abs(to.y - y) < 14 ? y : to.y;
-  $("lines").insertAdjacentHTML("beforeend", `<path class="${cls}" pathLength="1" d="M${x} ${y}H${edge + 6 + lane * 6}V${ty}H${to.x}"/>`);
+  const turn = edge + 6 + lane * 6, r2 = Math.min(8, Math.abs(ty - y) / 2, to.x - turn), down = ty > y ? r2 : -r2; // rounded corners
+  $("lines").insertAdjacentHTML("beforeend", `<path class="${cls}" pathLength="1" d="M${x} ${y}H${turn - r2}q${r2} 0 ${r2} ${down}V${ty - down}q0 ${down} ${r2} ${down}H${to.x}"/>`);
 }
 
 function pickClue(s) {
@@ -256,6 +257,8 @@ function pickClue(s) {
   });
   form.onsubmit = ev => { ev.preventDefault(); if (form.clue.value) finish(s, form.clue.value); };
 }
+// On small screens the pop-up covers the bottom, so the page ends that much lower
+function fitSheet() { if ($("ask")) $("ask").parentElement.querySelector(".screen").style.setProperty("--sheet", $("ask").offsetHeight + 12 + "px"); }
 const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 const kind = n => n.good === null ? "neutral" : n.good ? "good" : "bad";
@@ -272,30 +275,70 @@ function explain(s) {
     if (!wide()) return;
     const o = sheet.getBoundingClientRect();
     const known = sheet.querySelector(".known"); // sits above the notes
-    let y = known.offsetTop + known.offsetHeight + 14;
+    const gap = 8, start = known.offsetTop + known.offsetHeight + gap, high = notes.map(li => li.offsetHeight);
+    const at = list.map(n => { const r = [...region(n.at).getClientRects()].pop(); return (r.top + r.bottom) / 2 - o.top; });
+    // Each note goes beside its part, or below the note before it
+    let y = start;
+    const tops = high.map((h, i) => { const top = Math.max(y, at[i] - 20); y = top + h + gap; return top; });
+    // Then all of them move up as far as needed to stay on the screen
+    const seen = innerHeight - $("tip").parentElement.offsetHeight - o.top - scrollY - gap;
+    let end = Math.max(Math.min(sheet.offsetHeight - gap, seen), start + high.reduce((a, h) => a + h + gap, -gap));
+    for (let i = high.length - 1; i >= 0; i--) { tops[i] = Math.min(tops[i], end - high[i]); end = tops[i] - gap; }
     notes.forEach((li, i) => {
-      const el = region(list[i].at), r = [...el.getClientRects()].pop();
-      if (!r) return;
-      const top = Math.max(y, (r.top + r.bottom) / 2 - o.top - 24);
-      li.style.top = top + "px";
-      y = top + li.offsetHeight + 14;
-      line(el, { x: li.getBoundingClientRect().left - o.left - 2, y: top + 24 }, kind(list[i]), notes.length - i);
+      li.style.top = tops[i] + "px";
+      // Lines that go down leave the gap in one order and lines that go up in the other, so they never cross
+      const lane = tops[i] + 20 > at[i] ? notes.length - i : i + 1;
+      line(region(list[i].at), { x: li.getBoundingClientRect().left - o.left - 2, y: tops[i] + 20 }, kind(list[i]), lane);
     });
-    sheet.style.minHeight = y + 10 + "px";
+    sheet.style.minHeight = tops.at(-1) + high.at(-1) + gap + "px";
     notes.forEach((li, i) => li.classList.contains("on") && $("lines").children[i]?.classList.add("on"));
   };
   redraw();
+  pageNotes(list);
   if (fresh === s) playNotes(list);
   fresh = null;
 }
 
-/* Right after an answer, the four parts are explained one at a time: the box, the line, then the note.
+/* Small screens show one note at a time above the Next button, and the page moves to the part it is about.
+   The advice is the last card. Wide screens show everything, so there "turn" changes nothing. */
+function pageNotes(list) {
+  const cards = [...$("notes").children, $("tip")], marks = list.map(n => region(n.at)), sheet = $("sheet");
+  let at = 0;
+  const show = (i, move = true) => {
+    at = i;
+    [cards, marks].forEach(set => set.forEach((e, k) => e.classList.toggle("turn", k === i)));
+    if ($("more") && !wide()) {
+      $("prev").hidden = !i;
+      $("more").hidden = i === cards.length - 1;
+      $("more").textContent = i === cards.length - 2 ? "What to do" : "Next note";
+    }
+    if (!move || wide() || !marks[i]) return;
+    const m = marks[i].getBoundingClientRect(), c = cards[i].getBoundingClientRect();
+    const low = c.left > m.right ? innerHeight - 70 : c.top; // on its side, a phone has the note beside the message
+    window.scrollBy({ top: m.top + m.height / 2 - (low + 60) / 2, behavior: calm() ? "auto" : "smooth" });
+  };
+  show(0, false);
+  // On a very short screen the result fills the view, so give time to read it, then move to the first part
+  setTimeout(() => { if (sheet.isConnected && !at && !scrollY && marks[0].getBoundingClientRect().top > innerHeight - 70) show(0); }, 3000);
+  if ($("more")) { $("more").onclick = () => show(at + 1); $("prev").onclick = () => show(at - 1); return; }
+  // The guide has no buttons here, so the notes change by themselves
+  const turn = () => {
+    if (!sheet.isConnected || wide() || at === list.length - 1) return;
+    show(at + 1);
+    window.dispatchEvent(new Event("resize")); // the guide's frame follows
+    setTimeout(turn, 2200);
+  };
+  if (!calm()) setTimeout(turn, 2600);
+}
+
+/* Right after an answer on a wide screen, the four parts are explained one at a time: the box, the line, then the note.
    Notes further down wait until the player scrolls to them, and a button says how many are left. */
 let fresh = null;
 function playNotes(list) {
   const sheet = $("sheet"), notes = [...$("notes").children], marks = list.map(n => region(n.at)), seen = new Set();
   let busy = true;
   if (!calm()) sheet.classList.add("playing");
+  if (!wide()) return marks.forEach((m, i) => setTimeout(() => m.classList.add("on"), 300 + i * 300));
   const next = () => {
     if (!sheet.isConnected) return; // the player has moved on
     const i = notes.findIndex((li, k) => seen.has(li) && !li.classList.contains("on"));
@@ -311,15 +354,13 @@ function playNotes(list) {
     if (!$("more")) return; // the guide has no bar
     $("more").hidden = !left;
     $("more").innerHTML = `${left} ${left === 1 ? "note" : "notes"} below${icon("back")}`;
-  }, { threshold: .5, rootMargin: "0px 0px -100px 0px" }); // 100px: the bar with the Next button
+  }, { threshold: .5, rootMargin: "0px 0px -70px 0px" }); // 70px: the bar with the Next button
   if ($("more")) $("more").onclick = () => notes.find(li => !seen.has(li))?.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" });
   notes.forEach(li => eye.observe(li));
-  // Without lines the notes are below the message, so its boxes don't wait for them
-  if (!wide()) marks.forEach((m, i) => setTimeout(() => m.classList.add("on"), 300 + i * 300));
   setTimeout(next, 600);
 }
 
-new ResizeObserver(() => redraw && redraw()).observe($("panel"));
+new ResizeObserver(() => { fitSheet(); if (redraw) redraw(); }).observe($("panel"));
 window.addEventListener("scroll", () => { if (redraw && $("confirm")) redraw(); }, { passive: true });
 
 /* ---------- Inspecting: links never open, they only show their address ---------- */
