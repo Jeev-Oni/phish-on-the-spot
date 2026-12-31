@@ -19,6 +19,7 @@
 <svg hidden>
   <symbol id="i-mail" viewBox="0 0 24 24"><circle stroke="none" cx="12" cy="12" r="12" fill="#2f78bd"/><rect stroke="none" x="5" y="6.700" width="14" height="10.600" rx="1.700" fill="#fff"/><path fill="none" stroke="#2f78bd" stroke-width="1" stroke-linecap="butt" stroke-linejoin="round" d="M4.800 6.600L12 12.800l7.200-6.200M10 11.200L5 17.400M14 11.200l5 6.200"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 7a2.500 2.500 0 0 1 2-3h10v3M20 11.500h-4.500a2 2 0 0 0 0 4H20"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol>
   <symbol id="i-sms" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#23805c" stroke="none"/><path fill="#fff" stroke="none" d="M7 6h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-5l-4 3v-3H7a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path fill="none" stroke="#23805c" stroke-width="1.300" stroke-linecap="round" d="M8 9.700h8M8 12.400h5"/></symbol>
   <symbol id="i-social" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#7d4fa8" stroke="none"/><circle cx="12" cy="9" r="3.200" fill="#fff" stroke="none"/><path fill="#fff" stroke="none" d="M5.500 18.200c.300-3.300 3-5 6.500-5s6.200 1.700 6.500 5z"/></symbol>
@@ -28,7 +29,7 @@
 <main class="start" id="start" hidden>
   <div class="intro">
     <h1>Phish on the Spot</h1>
-    <p>One school week, 28 messages. Some are real and some are scams. Look at the evidence and decide.</p>
+    <p>One school week, 28 messages. Some are real and some are scams. Look at the evidence and keep your ₱10,000 safe.</p>
     <form id="startForm">
       <label for="name">Your nickname</label>
       <div class="field"><input id="name" type="text" maxlength="20" autocomplete="off" required><button class="btn">Start the week</button></div>
@@ -54,6 +55,7 @@
   <header class="gamebar">
     <a class="home" href="#start" aria-label="Phish on the Spot, start page"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Phish on the Spot</span></a>
     <ol class="week" id="week" aria-label="Your week"></ol>
+    <span class="wallet" role="img"></span>
     <button class="help" id="help" aria-label="How to play" title="How to play">?</button>
   </header>
   <main class="panel" id="panel"></main>

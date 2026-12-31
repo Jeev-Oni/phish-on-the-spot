@@ -32,6 +32,7 @@
 [data-tour=week] .week li:nth-child(5){animation-delay:1s}
 [data-tour=week] .week li:nth-child(6){animation-delay:1.15s}
 @keyframes hop{40%{transform:translateY(-6px)}}
+[data-tour=wallet] .wallet{animation:pulse .7s ease-in-out .4s 2}
 [data-tour=help] .help{animation:pulse .7s ease-in-out .4s 3}
 @keyframes pulse{50%{transform:scale(1.18)}}
 @media (prefers-reduced-motion:reduce){.pointer{display:none}[data-tour] *{animation:none!important}}

@@ -23,6 +23,7 @@ SCENARIOS.push(
     ],
     best: "from",
     explanation: "You expected this email, the domain is correct, and it asks for no password, card number or code.",
+    loss: "You cancelled your own order and paid a fee.",
     tip: "Expecting a message is a good start, but still check the domain. Scammers send fake order emails too."
   },
   {
@@ -48,6 +49,7 @@ SCENARIOS.push(
     ],
     best: "file",
     explanation: "The sender's domain looks ordinary here, so the clues are elsewhere: a bill you don't owe, a disguised file and a request for your password.",
+    loss: "The fake form took your email password, and the scammer used it to open your wallet.",
     tip: "Don't open attachments you didn't expect. If a bill might be real, contact the company using details you find yourself."
   },
   {
@@ -73,6 +75,7 @@ SCENARIOS.push(
     ],
     best: "from",
     explanation: "This is spear phishing: an email aimed at you that borrows the name of someone you trust.",
+    loss: "The scammer used your school account to borrow money, and you had to pay it back.",
     tip: "Ask your professor in class or write to the address you already have. Don't reply to the suspicious email."
   },
   {
@@ -98,6 +101,7 @@ SCENARIOS.push(
     ],
     best: "request",
     explanation: "Password resets are a common disguise for phishing, but you started this one and the domain is genuine.",
+    loss: "You ignored your own reset link, stayed locked out, and missed a sale.",
     tip: "Only use a reset link you asked for yourself. If one arrives out of nowhere, ignore it."
   },
   {
@@ -123,6 +127,7 @@ SCENARIOS.push(
     ],
     best: "details",
     explanation: "It looks a lot like the scam alerts, but every detail matches what you did and the domain is genuine.",
+    loss: "You went all the way back to the library to check, and paid the fare.",
     tip: "If an alert describes a sign-in you don't recognize, open the app yourself and change your password there."
   },
   {
@@ -148,6 +153,7 @@ SCENARIOS.push(
     ],
     best: "details",
     explanation: "It confirms something you did moments earlier, comes from the bank's own domain and asks you for nothing.",
+    loss: "You blocked your card for nothing and paid for a new one.",
     tip: "If a receipt shows a transfer you did not make, call the number on your card right away. Don't reply to the email."
   },
   {
@@ -172,6 +178,7 @@ SCENARIOS.push(
     ],
     best: "from",
     explanation: "The sender and the link both use a lookalike domain, and the message relies on fear and a deadline.",
+    loss: "You logged in on the fake page, and the scammer sent your money out.",
     tip: "Don't use the button. Open the KabayanPay app yourself. If there is a real problem, you will see it there."
   },
   {

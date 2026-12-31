@@ -20,6 +20,7 @@
       ],
       best: "code",
       explanation: "You started this login yourself. The text has no link and doesn't ask you to reply.",
+      loss: "You ignored the code, couldn't log in, and paid a bill late.",
       tip: "Type a code only into the app or website you opened yourself. If a code arrives and you didn't ask for it, don't share it with anyone."
     },
     {
@@ -39,6 +40,7 @@
       ],
       best: "reply",
       explanation: "It sits under a real KabayanPay text, but it asks for the one thing you should never send: your code.",
+      loss: "The scammer used your code to get in and send money out.",
       tip: "Never send a code to anyone, even if they say they are the company. If you're worried about your money, open the app yourself and check."
     },
     {
@@ -57,6 +59,7 @@
       ],
       best: "link",
       explanation: "It scares you with a locked account, then sends you to a link that isn't the bank's website.",
+      loss: "The fake bank page took your login, and money left your account.",
       tip: "Don't tap the link. Open the bank's app yourself, or call the number on the back of your card."
     },
     {
@@ -75,6 +78,7 @@
       ],
       best: "visit",
       explanation: "You made this booking yourself, and the details match. Replying YES gives nothing private away.",
+      loss: "You missed your checkup, and the clinic charged a fee.",
       tip: "If a reminder doesn't match what you booked, call the place using a number you already have."
     },
     {
@@ -93,6 +97,7 @@
       ],
       best: "link",
       explanation: "The order is yours, and the link goes to the store's real website. A link in a text isn't always a scam.",
+      loss: "You missed the delivery and paid to have it sent again.",
       tip: "Read the domain before you tap. You can also open the store's app and find the order there."
     },
     {
@@ -111,6 +116,7 @@
       ],
       best: "link",
       explanation: "The link copies the delivery company's name but goes to a different website. Paying ₱25 there would hand over your card details.",
+      loss: "The ₱25 fee was bait. They charged your card for much more.",
       tip: "Don't pay through a link in a text. Go to the delivery company's website yourself and type in your tracking number."
     },
     {
@@ -129,6 +135,7 @@
       ],
       best: "renew",
       explanation: "The promo and the date match what you bought. It asks for no personal details and has no link.",
+      loss: "Your promo ran out, so you paid the regular rate for data.",
       tip: "Renew in the app or with the number you already use. If a reminder comes with a link, you don't need to tap it."
     }
   );

@@ -31,6 +31,7 @@ SCENARIOS.push(
     ],
     best: "link",
     explanation: "The account is real, but the message doesn't sound like Migs and the link leaves Connectly. Someone has probably taken over the account.",
+    loss: "The page asked for your card before it would play the video, then charged it.",
     tip: "Call or text your friend to ask if they sent it. Don't ask in the same chat, because the scammer may be the one who answers."
   },
   {
@@ -59,6 +60,7 @@ SCENARIOS.push(
     ],
     best: "fee",
     explanation: "Scammers look for people who are open to work. They offer an easy job, then ask for money before it starts.",
+    loss: "You put down ₱500 for the training kit, and the job never existed.",
     tip: "Never pay to get a job. Look up the company yourself and ask them if the job is real."
   },
   {
@@ -89,6 +91,7 @@ SCENARIOS.push(
     ],
     best: "link",
     explanation: "You asked for an article, and the link goes to the real news site. Reading it needs no password or payment.",
+    loss: "You skipped a free article and paid for another one.",
     tip: "Links from friends are often fine. Check that the message fits your chat and that the address is the real site."
   },
   {
@@ -117,6 +120,7 @@ SCENARIOS.push(
     ],
     best: "link",
     explanation: "The page pretends to be Connectly. It scares you so you'll type your password on someone else's website.",
+    loss: "The fake page took your password, and the scammer used your saved card.",
     tip: "Open the app's settings yourself and look for the notice. If it isn't there, report the page."
   },
   {
@@ -145,6 +149,7 @@ SCENARIOS.push(
     ],
     best: "pay",
     explanation: "You already knew about the ₱150, and you'll give it to Liza face to face. There is no link and no account to send money to.",
+    loss: "You didn't pay on time, and buying the materials later cost more.",
     tip: "If a friend asks you to send money online instead, call them first to make sure it's really them."
   },
   {
@@ -173,6 +178,7 @@ SCENARIOS.push(
     ],
     best: "pay",
     explanation: "A free prize should not need your card. The small fee is an excuse to get the card details and charge more later.",
+    loss: "The page charged your card, and no prize came.",
     tip: "Don't pay to receive a prize. If you already entered your card, call your bank right away and ask them to block it."
   },
   {
@@ -202,6 +208,7 @@ SCENARIOS.push(
     ],
     best: "link",
     explanation: "This is the school's verified page, and the link goes to the school's own website. It only gives you information.",
+    loss: "You ignored the dates, enrolled late, and paid a fee.",
     tip: "You can also type the school's address yourself. If the same announcement is there, it's real."
   }
 );

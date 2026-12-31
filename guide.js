@@ -13,6 +13,7 @@ const Guide = (() => {
     { step: "ask", at: "#ask .pick", demo: decide, text: "<b>Then decide.</b> Your first answer is final. There's no timer, so take your time." },
     { step: "clue", at: "#ask", both: "#details,#msg .body", demo: chooseClue, anim: "clue", text: "<b>Choose the clue that helped you most.</b> The message shows a box around the part you choose." },
     { step: "review", at: "#notes li", both: "#details,#msg .body", text: "<b>Learn why.</b> Green is a good sign, red is a warning, and gray proves nothing by itself." },
+    { step: "review", at: ".wallet", anim: "wallet", text: () => `<b>Guard your wallet.</b> You start with ${peso(WALLET.start)}. A scam that gets past you takes ${peso(WALLET.scam)}. Doubting a real message costs ${peso(WALLET.doubt)}.` },
     { step: "review", at: "#week", anim: "week", text: "<b>This is your week.</b> Sunday and Friday are short tests, so their answers wait until the end." },
     { step: "review", at: "#help", anim: "help", text: "<b>Lost or not sure what to do?</b> Press this <b>?</b> button anytime to see this guide again." }
   ];

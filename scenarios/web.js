@@ -27,6 +27,7 @@ SCENARIOS.push(
     ],
     best: "card",
     explanation: "The prize is bait. The page wants your card number, and the timer is there to rush you.",
+    loss: "The scammer used your card number to buy things.",
     tip: "Close the tab and don't type anything. If you already gave your card number, call your bank right away."
   },
   {
@@ -50,6 +51,7 @@ SCENARIOS.push(
     ],
     best: "address",
     explanation: "The notice is on TindaHub's real website, and it describes your own login.",
+    loss: "You thought someone had broken in and paid a shop to check your laptop.",
     tip: "If a notice shows a login you don't recognize, change your password on the real website or in the app."
   },
   {
@@ -72,6 +74,7 @@ SCENARIOS.push(
     ],
     best: "address",
     explanation: "The address changed, but it still ends in your school's domain. Many websites keep their login page in a separate section.",
+    loss: "You left the login page, enrolled late, and paid a fee.",
     tip: "When an address changes, read the end of the domain. If it is still the one you know, you are on the same website."
   },
   {
@@ -93,6 +96,7 @@ SCENARIOS.push(
     ],
     best: "scan",
     explanation: "The viruses are made up. The page wants you to install its program, which could harm your laptop.",
+    loss: "The program locked your files, and you paid to have your laptop fixed.",
     tip: "Close the tab. If you're worried, open the antivirus already on your laptop and run a scan there."
   },
   {
@@ -116,6 +120,7 @@ SCENARIOS.push(
     ],
     best: "address",
     explanation: "The page copies TindaHub's look, but the address belongs to someone else. You would pay and receive nothing.",
+    loss: "You paid for a few pairs, and nothing arrived.",
     tip: "Open the store's app or type its address yourself. If the sale is real, you'll find it there too."
   },
   {
@@ -140,6 +145,7 @@ SCENARIOS.push(
     ],
     best: "address",
     explanation: "The page looks like the bank's, but the address belongs to secure-login.net. Anything typed here goes to the scammer.",
+    loss: "You gave away your password and your OTP, so the scammer took money from your bank.",
     tip: "Open your bank's app, or type its address yourself. Don't log in from a search result."
   },
   {
@@ -164,6 +170,7 @@ SCENARIOS.push(
     ],
     best: "address",
     explanation: "The page looks like your school's, but the address belongs to edu-ph.com. Scammers can pay to put their page at the top of a search.",
+    loss: "The scammer got into your school account and took your refund.",
     tip: "Type the school's address yourself or save it as a bookmark. Don't trust a result because it is at the top."
   }
 );

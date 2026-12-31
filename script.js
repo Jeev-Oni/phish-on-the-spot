@@ -32,6 +32,40 @@ const canReview = r => r.ids || !current(); // test answers stay hidden until th
 const count = (list, ok = correct) => list.filter(ok).length;
 const go = hash => { if (location.hash === "#" + hash) route(); else location.hash = hash; };
 
+/* ---------- The wallet ---------- */
+
+const peso = n => "₱" + n.toLocaleString("en-US");
+const priceOf = s => s.isPhishing ? WALLET.scam : WALLET.doubt;
+// Test messages are counted only when the week is over. Before that, the wallet would give their answers away.
+const mistakes = () => required.filter(r => canReview(r)).flatMap(listOf).filter(s => finished(s) && !correct(s));
+const money = () => mistakes().reduce((left, s) => left - priceOf(s), WALLET.start);
+
+let shownMoney = null, walletRun = 0;
+function showWallet(answered) {
+  const now = money(), was = shownMoney ?? now, run = ++walletRun, lost = was - now;
+  const r = answered && roundOf(answered), saved = r && !r.bonus && answered.isPhishing && correct(answered);
+  shownMoney = now;
+  const boxes = [...document.querySelectorAll(".wallet")];
+  const write = n => boxes.forEach(b => b.querySelector("b").textContent = peso(n));
+  boxes.forEach(b => {
+    b.className = "wallet"; void b.offsetWidth; // so the same animation can play again
+    b.setAttribute("aria-label", "Wallet: " + peso(now));
+    b.innerHTML = `${icon("wallet")}<b></b>${lost > 0 ? `<em>−${peso(lost)}</em>` : saved ? `<em>${peso(WALLET.scam)} safe</em>` : ""}`;
+    if (lost > 0) b.classList.add("lost"); else if (saved) b.classList.add("safe");
+  });
+  write(now);
+  if (lost > 0 && !calm()) {
+    const t0 = performance.now(), tick = t => {
+      if (run !== walletRun) return;
+      const k = Math.min(1, Math.max(0, (t - t0 - 500) / 900));
+      write(Math.round((was - lost * k) / 10) * 10);
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    write(was); requestAnimationFrame(tick);
+  }
+  if (lost > 0 || saved) setTimeout(() => run === walletRun && boxes.forEach(b => { b.className = "wallet"; b.querySelector("em").remove(); }), 3000);
+}
+
 /* ---------- Time spent reading ---------- */
 
 let reading = null, since = 0;
@@ -47,6 +81,7 @@ let shown = null; // the message on screen
 
 function route() {
   Morning.stop();
+  const answered = fresh; // explain() clears it
   let [page, id] = location.hash.slice(1).split("/");
   if (!state) page = "start";
   else {
@@ -84,6 +119,7 @@ function route() {
   else if (page === "app") showApp(round);
   else if (page === "day") showDay(round);
   else showResults();
+  showWallet(answered);
   window.scrollTo(0, 0);
 }
 
@@ -102,8 +138,8 @@ function showWeek(round) {
 
 function showDay(r) {
   const list = listOf(r), n = count(list, finished), prev = required[required.indexOf(r) - 1];
-  const last = prev && prev.app ? `<p class="last">${prev.day}: ${count(listOf(prev))} of ${listOf(prev).length} right.</p>`
-    : prev && prev.test != null ? `<p class="last">Warm-up saved. From today, you'll see an explanation after every answer.</p>` : "";
+  const last = prev && prev.app ? `<p class="last">${prev.day}: ${count(listOf(prev))} of ${listOf(prev).length} right. You have ${peso(money())} left.</p>`
+    : prev && prev.test != null ? `<p class="last">Warm-up saved. From today, you'll see an explanation after every answer, and mistakes cost money.</p>` : "";
   $("panel").innerHTML = `<section class="daycard">
     ${n ? "" : last}
     <h1>${r.day}</h1>
@@ -115,7 +151,7 @@ function showDay(r) {
   if (!r.bonus && state.arrived !== r.id) { state.arrived = r.id; save(); Morning.play(r); }
 }
 
-const appbar = (app, right, back) => `<header class="appbar">${back ? `<a class="back" href="#${back}" aria-label="Back">${icon("back")}<span>Back</span></a>` : ""}${icon(app.icon)}<b>${app.name}</b><span class="count">${right}</span></header>`;
+const appbar = (app, right, back) => `<header class="appbar">${back ? `<a class="back" href="#${back}" aria-label="Back">${icon("back")}<span>Back</span></a>` : ""}${icon(app.icon)}<b>${app.name}</b><span class="count">${right}</span><span class="wallet" role="img"></span></header>`;
 
 function showApp(r) {
   const app = APPS[r.app], list = listOf(r), n = count(list, finished);
@@ -138,10 +174,11 @@ function showMessage(s, round) {
   const context = `<b>What you know</b><p>${esc(s.context)}</p>`;
   const back = !round ? "" : round.app ? "app/" + round.id : canReview(round) ? "results" : "";
 
-  $("panel").innerHTML = `${appbar(app, round ? `${round.title}: ${all.indexOf(s) + 1} of ${all.length}` : "Practice", back)}
+  $("panel").innerHTML = `${appbar(app, round ? `<i>${round.title}: </i>${all.indexOf(s) + 1} of ${all.length}` : "Practice", back)}
     <div class="screen ${s.app}" data-step="${step}">
     ${step === "review" ? `<section class="verdict ${ok ? "good" : "bad"}" id="verdict" tabindex="-1">
-      <h2>${ok ? "✓ Correct." : "✕ Not quite."} This ${app.one} is ${s.isPhishing ? "phishing" : "legit"}.</h2>
+      <div><h2>${ok ? "✓ Correct." : "✕ Not quite."} This ${app.one} is ${s.isPhishing ? "phishing" : "legit"}.</h2>
+      ${!ok && s.loss ? `<p class="loss"><b>You lost ${peso(priceOf(s))}.</b> ${esc(s.loss)}</p>` : ""}</div>
       <p>${esc(s.explanation)} ${clueFeedback(s, a, ok)}</p></section>` : ""}
     <div class="sheet" id="sheet">
       ${step === "review" ? `<div class="known">${context}</div>` : ""}
@@ -406,6 +443,9 @@ function showResults() {
   const all = required.flatMap(listOf), warm = listOf(required[0]), final = listOf(required.at(-1));
   const phish = all.filter(s => s.isPhishing), legit = all.filter(s => !s.isPhishing);
   const p = count(phish), l = count(legit), w = count(warm), f = count(final), score = p + l;
+  const left = money(), scams = (phish.length - p) * WALLET.scam, doubts = (legit.length - l) * WALLET.doubt;
+  const cost = scams && doubts ? `Scams took ${peso(scams)}, and doubting real messages cost ${peso(doubts)}.`
+    : scams ? `Scams took ${peso(scams)}.` : doubts ? `Doubting real messages cost ${peso(doubts)}.` : "No scam got a single peso from you.";
   const missed = all.filter(s => !correct(s)), threats = [...new Set(missed.map(s => s.threat).filter(Boolean))];
   const secs = Math.round(Object.values(state.time).reduce((a, b) => a + b, 0) / 1000), time = `${Math.floor(secs / 60)}m ${secs % 60}s`;
 
@@ -417,12 +457,14 @@ function showResults() {
     : f < w ? "The last four were harder for you than the first four. Look at the ones you missed."
     : w === warm.length ? "You got all four right both times." : "Same score both times. Look at the ones you missed.";
 
-  const text = `Phish on the Spot\nNickname: ${state.name}\nScore: ${score}/${all.length}\nWarm-up: ${w}/${warm.length}\nFinal challenge: ${f}/${final.length}\nPhishing caught: ${p}/${phish.length}\nLegit recognized: ${l}/${legit.length}\nStrongest clue picked: ${count(all, s => correct(s) && answerOf(s).clue === s.best)}/${all.length}\nReading time: ${time}\nAttempt: ${state.attempt}\nTest order: ${state.order}\nAnswers: ${SCENARIOS.filter(s => all.includes(s)).map(s => correct(s) ? "Y" : "N").join("")}`;
+  const text = `Phish on the Spot\nNickname: ${state.name}\nScore: ${score}/${all.length}\nWallet: ${left}/${WALLET.start}\nWarm-up: ${w}/${warm.length}\nFinal challenge: ${f}/${final.length}\nPhishing caught: ${p}/${phish.length}\nLegit recognized: ${l}/${legit.length}\nStrongest clue picked: ${count(all, s => correct(s) && answerOf(s).clue === s.best)}/${all.length}\nReading time: ${time}\nAttempt: ${state.attempt}\nTest order: ${state.order}\nAnswers: ${SCENARIOS.filter(s => all.includes(s)).map(s => correct(s) ? "Y" : "N").join("")}`;
   const row = (name, list) => `<li><span>${name}</span><span class="pips" aria-hidden="true">${list.map((s, i) => `<i class="${i < count(list) ? "on" : ""}"></i>`).join("")}</span><b>${count(list)} of ${list.length}</b></li>`;
   const bonus = ROUNDS.find(r => r.bonus);
 
   $("panel").innerHTML = `<section class="results">
     <h1>${esc(state.name)}, you got ${score} of ${all.length} right</h1>
+    <div class="purse"><p><b>${peso(left)}</b> of ${peso(WALLET.start)} left</p><i><i style="width:${left / WALLET.start * 100}%"></i></i>
+      <p>${cost} Sunday and Friday are counted now too.</p></div>
     <p>${advice}</p>
     <ul class="growth">${row("Warm-up", warm)}${row("Final challenge", final)}</ul>
     <p>${change}</p>
@@ -432,7 +474,7 @@ function showResults() {
     ${missed.length ? `<h2>Worth another look</h2><ul class="again">${missed.map(s =>
       `<li><a href="#m/${s.id}">${esc(s.title)}</a><span>It was ${s.isPhishing ? "phishing" : "legit"}</span></li>`).join("")}</ul>` : ""}
     <h2>Your result for the survey</h2>
-    <textarea id="code" readonly rows="12" aria-label="Your result">${esc(text)}</textarea>
+    <textarea id="code" readonly rows="13" aria-label="Your result">${esc(text)}</textarea>
     <div class="acts"><button class="btn" id="copy">Copy my result</button><a class="btn ghost" href="#day/${bonus.id}">${roundDone(bonus) ? "Review bonus emails" : "Try ${listOf(bonus).length} bonus emails"}</a><button class="btn ghost" id="replay">Play again</button></div>
   </section>`;
 
@@ -451,6 +493,7 @@ function newGame(name) {
   const attempt = state?.name === name ? state.attempt + 1 : 1;
   clock(null);
   state = { name, attempt, order: Math.random() < .5 ? "AB" : "BA", answers: {}, time: {}, looked: {}, end: 0 };
+  shownMoney = WALLET.start;
   save();
 }
 

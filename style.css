@@ -7,6 +7,9 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scrollbar-gutter:stable} /* keeps the page from shifting when a scrollbar appears */
+/* Text can't be selected, like in an app. The nickname and the survey result still can. */
+body{-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
 body{margin:0;background:var(--chrome);color:var(--text);font:16px/1.55 "Segoe UI",Roboto,system-ui,sans-serif}
 body[data-page=start],body[data-page=day]{background:var(--sea)}
 h1,h2,p,ul,ol,dl,dd,figure{margin:0}
@@ -62,6 +65,19 @@ a{color:inherit;text-decoration:none}
 .week .here>*{color:#fff;font-weight:700;box-shadow:inset 0 -4px 0 var(--buoy)}
 .help{width:44px;height:44px;border-radius:50%;background:var(--buoy);color:#2d2000;font-weight:800;font-size:1.25rem;flex:none}
 .help:hover{background:#ffd97f}
+/* The wallet. On small screens it sits in the app's bar instead. */
+.wallet{position:relative;display:flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 10px;border-radius:16px;background:#073d48;color:#fff;flex:none;font-variant-numeric:tabular-nums;transition:background .3s}
+.wallet .ic{width:20px;height:20px;color:var(--buoy)}
+.wallet b{font-size:1rem;font-weight:700;min-width:3.6em;text-align:right}
+.wallet em{position:absolute;right:0;top:38px;z-index:5;padding:3px 12px;border-radius:14px;font-style:normal;font-weight:700;white-space:nowrap;color:#fff;background:var(--bad);animation:chip 2.9s ease-out both}
+.wallet.safe em{background:#1a7f37}
+.wallet.lost{background:#8c1d18;animation:shake .5s .5s}
+.wallet.safe{animation:bump .5s .3s}
+@keyframes chip{0%{opacity:0;transform:translateY(-14px)}12%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(8px)}}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@keyframes bump{50%{transform:scale(1.12)}}
+.appbar .wallet{display:none}
+.count i{font-style:normal}
 /* The game stays in a centered 1040px column. The bar above and the pop-up line up with it. */
 .panel{flex:1;min-width:0;width:100%;max-width:1040px;margin:0 auto;display:flex;flex-direction:column}
 
@@ -133,7 +149,8 @@ a{color:inherit;text-decoration:none}
 .notes .num{flex:none}
 .verdict{display:flex;align-items:center;gap:4px 28px;padding:10px 32px;color:#fff;outline:0}
 .verdict.good{background:var(--good)}.verdict.bad{background:#8c1d18}
-.verdict h2{font-size:1.2rem;line-height:1.35;flex:none}
+.verdict>div{flex:none;max-width:400px}
+.verdict h2{font-size:1.2rem;line-height:1.35}
 .verdict p{line-height:1.45}
 /* The explanation right after an answer. playNotes() adds "on" to each part in turn. */
 .playing .mark[data-n],.playing .mark[data-n]::before{transition:all .3s ease-out}
@@ -155,6 +172,10 @@ a{color:inherit;text-decoration:none}
 .next{position:sticky;bottom:0;z-index:3;display:flex;justify-content:flex-end;gap:12px;padding:10px 28px;margin-top:auto;background:var(--raise);border-top:1px solid #5a5d60}
 
 /* Results */
+.purse{margin:20px 0 24px}
+.purse b{font-size:2.2rem;line-height:1.2;color:var(--buoy)}
+.purse>i{display:block;height:14px;margin:8px 0 10px;border-radius:7px;background:#8c1d18;overflow:hidden}
+.purse i i{display:block;height:100%;background:var(--buoy)}
 .results{max-width:700px;padding:44px 32px 64px;margin:0 auto;width:100%}
 .results h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;margin-bottom:12px;overflow-wrap:anywhere}
 .results h2{font-size:1.1rem;margin:32px 0 8px}
@@ -210,7 +231,14 @@ textarea{display:block;width:100%;background:var(--panel);border:1px solid var(-
   .mark.turn{outline-width:5px!important}
   .mark.turn::before{transform:scale(1.3)}
 }
+@media (max-width:900px){
+  .gamebar .wallet{display:none}
+  .appbar .wallet{display:flex;background:var(--panel)}
+  .appbar .wallet.lost{background:#8c1d18}
+  .wallet em{top:1px;right:calc(100% + 6px)}
+}
 @media (max-width:760px){
+  .count i{display:none}
   .start{grid-template-columns:minmax(0,1fr);gap:36px;padding-top:36px}
   .days{grid-template-columns:repeat(3,1fr)}
   .sample svg{margin-bottom:6px}
@@ -226,6 +254,7 @@ textarea{display:block;width:100%;background:var(--panel);border:1px solid var(-
   .ask{left:0;right:0;bottom:0;width:auto;max-height:62vh;border-radius:16px 16px 0 0;padding:14px 16px 16px}
   .clue label{min-height:44px;margin-bottom:6px}
   .verdict{display:block;padding:10px 16px}
+  .verdict>div{max-width:none}
   .tip{padding:14px 16px}
   .sheet>.known{margin:0 16px 20px}
   .next{padding:10px 16px}.next .btn{flex:1;padding-left:12px;padding-right:12px}
@@ -234,11 +263,12 @@ textarea{display:block;width:100%;background:var(--panel);border:1px solid var(-
   .status{display:none}
 }
 @keyframes rise{from{transform:translateY(24px);opacity:0}}
-@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.notes .turn,.tip.turn{animation:none}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.notes .turn,.tip.turn,.wallet,.wallet em{animation:none!important}}
 /* A phone on its side: the pop-up sits beside the message, never on top of it */
 @media (max-height:500px) and (min-width:600px) and (max-width:1100px){
   .screen:is([data-step=ask],[data-step=clue]){padding:0 306px 0 0}
   .verdict{display:block;padding:10px 24px}
+  .verdict>div{max-width:none}
   .screen[data-step=review]{padding:0 306px 65px 0}
   .notes{left:auto;right:8px;bottom:65px;width:290px}
   .notes li{margin:0 0 8px}

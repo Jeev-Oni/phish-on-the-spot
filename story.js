@@ -18,12 +18,18 @@
                      text  shown beside the box in the explanation
     best           the "at" of the strongest clue
     explanation    Why the answer is what it is.
+    loss           What the wrong answer cost the player. Shown after "You lost ₱500."
+                   Bonus messages don't touch the wallet, so they have none.
     tip            What to do when this happens in real life.
 
   Use made-up companies only. Real names and logos can get the site flagged as phishing.
 */
 const SCENARIOS = [];
 const APPS = {};
+
+// The player's wallet. A scam that gets through costs more than a real message that was doubted.
+// All 28 messages wrong costs 8,800, so the wallet never runs out.
+const WALLET = { start: 10000, scam: 500, doubt: 100 };
 
 // Two tests of the same difficulty. Half the players get A first, the other half B first.
 const TESTS = {
@@ -47,7 +53,7 @@ const ROUNDS = [
     ids: ["web-01", "web-04", "web-06", "web-05", "web-07"],
     story: "It's enrollment day. You're on your laptop with five tabs open." },
   { id: "final", day: "Friday", title: "Final challenge", short: "Final", test: 1, button: "Start the final challenge",
-    story: "Four new messages. Use what you learned this week. You'll see every answer when you finish." },
+    story: "Four new messages. Use what you learned this week. When you finish, you'll see every answer and what your mistakes cost." },
   { id: "bonus", day: "Weekend", title: "Bonus emails", app: "email", bonus: true, button: "Open SpotMail",
     ids: ["email-09", "email-02", "email-07"],
     story: "Three more emails for extra practice. They don't change your score." }
