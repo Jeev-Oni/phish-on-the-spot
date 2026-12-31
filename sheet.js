@@ -3,7 +3,7 @@
    A player's row is added after Sunday and updated after every day, so unfinished games are counted too.
    The script inside the Sheet is tools/sheet/Code.gs. Setup steps are in docs/google-sheet.md. */
 const Sheet = (() => {
-  const config = { url: "" }; // the web app address from Apps Script. While it is empty, nothing is sent.
+  const config = { url: "https://script.google.com/macros/s/AKfycbyhowb2X0fmPBZa0f1WITDeDqpjKNWqMj2KvXHNeITfLlEFK6ZYIEeI10G9TveE66uT/exec" }; // the web app address from Apps Script. While it is empty, nothing is sent.
   let sending = false, failed = false;
   const daysDone = () => required.filter(roundDone).length;
   const on = () => !!(config.url && state?.agree && state.id);
