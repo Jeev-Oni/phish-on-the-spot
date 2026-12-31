@@ -32,25 +32,25 @@ const TESTS = {
 };
 
 const ROUNDS = [
-  { id: "warmup", day: "Sunday", title: "Warm-up", test: 0, button: "Start the warm-up",
+  { id: "warmup", day: "Sunday", title: "Warm-up", short: "Warm-up", test: 0, button: "Start the warm-up",
     story: "The week hasn't started yet, but four messages have. Decide which ones to trust. You'll see the answers at the end of the week." },
-  { id: "email", day: "Monday", title: "Email", app: "email", button: "Open SpotMail",
-    ids: ["email-04", "email-06", "email-03"],
-    story: "This morning you ordered a mouse on TindaHub. Three new emails arrived before class." },
-  { id: "sms", day: "Tuesday", title: "Text messages", app: "sms", button: "Check your phone",
-    ids: ["sms-04", "sms-03", "sms-01"],
+  { id: "email", day: "Monday", title: "Email", short: "Email", app: "email", button: "Open SpotMail",
+    ids: ["email-04", "email-01", "email-06", "email-08", "email-03"],
+    story: "This morning you ordered a mouse on TindaHub. Five new emails arrived before class." },
+  { id: "sms", day: "Tuesday", title: "Text messages", short: "Texts", app: "sms", button: "Check your phone",
+    ids: ["sms-04", "sms-03", "sms-01", "sms-06", "sms-07"],
     story: "You're on the jeepney to school, and your phone keeps buzzing." },
-  { id: "social", day: "Wednesday", title: "Social media", app: "social", button: "Open Connectly",
-    ids: ["social-02", "social-03", "social-05"],
-    story: "You have a free period. Three people have messaged you on Connectly." },
-  { id: "web", day: "Thursday", title: "Websites", app: "web", button: "Open your browser",
-    ids: ["web-01", "web-04", "web-05"],
-    story: "It's enrollment day. You're on your laptop with three tabs open." },
-  { id: "final", day: "Friday", title: "Final challenge", test: 1, button: "Start the final challenge",
+  { id: "social", day: "Wednesday", title: "Social media", short: "Social", app: "social", button: "Open Connectly",
+    ids: ["social-02", "social-03", "social-05", "social-06", "social-07"],
+    story: "You have a free period. Five new chats are waiting on Connectly." },
+  { id: "web", day: "Thursday", title: "Websites", short: "Web", app: "web", button: "Open your browser",
+    ids: ["web-01", "web-04", "web-06", "web-05", "web-07"],
+    story: "It's enrollment day. You're on your laptop with five tabs open." },
+  { id: "final", day: "Friday", title: "Final challenge", short: "Final", test: 1, button: "Start the final challenge",
     story: "Four new messages. Use what you learned this week. You'll see every answer when you finish." },
   { id: "bonus", day: "Weekend", title: "Bonus emails", app: "email", bonus: true, button: "Open SpotMail",
-    ids: ["email-08", "email-01", "email-09", "email-02", "email-07"],
-    story: "Five more emails for extra practice. They don't change your score." }
+    ids: ["email-09", "email-02", "email-07"],
+    story: "Three more emails for extra practice. They don't change your score." }
 ];
 
 // Used by the How to play guide. It is never scored.

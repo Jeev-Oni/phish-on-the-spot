@@ -5,29 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="A game that teaches you to tell phishing messages from real ones.">
 <title>Phish on the Spot</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230b5563' d='M0 0h24v24H0z'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2' d='M4 7h16v11H4zM4 7l8 6 8-6'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%232f78bd'/%3E%3Crect x='5' y='6.700' width='14' height='10.600' rx='1.700' fill='%23fff'/%3E%3Cpath fill='none' stroke='%232f78bd' stroke-width='1' stroke-linecap='butt' stroke-linejoin='round' d='M4.800 6.600L12 12.800l7.200-6.200M10 11.200L5 17.400M14 11.200l5 6.200'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="apps/email.css">
 <link rel="stylesheet" href="apps/sms.css">
 <link rel="stylesheet" href="apps/social.css">
 <link rel="stylesheet" href="apps/web.css">
 <link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="morning.css">
 </head>
 <body>
 
 <svg hidden>
-  <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 5.500l9 7 9-7"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><circle stroke="none" cx="12" cy="12" r="12" fill="#2f78bd"/><rect stroke="none" x="5" y="6.700" width="14" height="10.600" rx="1.700" fill="#fff"/><path fill="none" stroke="#2f78bd" stroke-width="1" stroke-linecap="butt" stroke-linejoin="round" d="M4.800 6.600L12 12.800l7.200-6.200M10 11.200L5 17.400M14 11.200l5 6.200"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol>
-  <symbol id="i-sms" viewBox="0 0 24 24"><path d="M4 4h16v12H10l-5 4v-4H4z"/></symbol>
-  <symbol id="i-social" viewBox="0 0 24 24"><path d="M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6M18 14.500c2 .800 3.500 2.500 3.500 5.500"/></symbol>
-  <symbol id="i-web" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 9.500h18M6 7.300h.500M8.500 7.300H9"/></symbol>
+  <symbol id="i-sms" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#23805c" stroke="none"/><path fill="#fff" stroke="none" d="M7 6h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-5l-4 3v-3H7a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path fill="none" stroke="#23805c" stroke-width="1.300" stroke-linecap="round" d="M8 9.700h8M8 12.400h5"/></symbol>
+  <symbol id="i-social" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#7d4fa8" stroke="none"/><circle cx="12" cy="9" r="3.200" fill="#fff" stroke="none"/><path fill="#fff" stroke="none" d="M5.500 18.200c.300-3.300 3-5 6.500-5s6.200 1.700 6.500 5z"/></symbol>
+  <symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#b8561b" stroke="none"/><rect x="5" y="6.500" width="14" height="11" rx="1.700" fill="#fff" stroke="none"/><path fill="none" stroke="#b8561b" stroke-width="1" d="M5 9.800h14M7 8.200h.600M9 8.200h.600"/></symbol>
 </svg>
 
 <main class="start" id="start" hidden>
   <div class="intro">
     <h1>Phish on the Spot</h1>
-    <p>One school week, 20 messages. Some are real and some are scams. Look at the evidence and decide.</p>
+    <p>One school week, 28 messages. Some are real and some are scams. Look at the evidence and decide.</p>
     <form id="startForm">
       <label for="name">Your nickname</label>
       <div class="field"><input id="name" type="text" maxlength="20" autocomplete="off" required><button class="btn">Start the week</button></div>
@@ -35,7 +36,7 @@
     <button class="textbtn" id="resume" hidden>Continue your last game</button>
   </div>
   <figure class="sample">
-    <div class="paper"><b>KabayanPay Support</b><span>support@kabayanpay<mark>-verify</mark>.com</span></div>
+    <div class="paper"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><b>KabayanPay Support</b><span>support@kabayanpay<mark>-verify</mark>.com</span></div>
     <svg viewBox="0 0 120 70" aria-hidden="true"><path d="M112 64C70 66 34 48 22 10M14 22L22 8l13 10"/></svg>
     <figcaption>One extra word makes it someone else's website.</figcaption>
   </figure>
@@ -65,6 +66,7 @@
 <script src="scenarios/sms.js"></script>
 <script src="scenarios/social.js"></script>
 <script src="scenarios/web.js"></script>
+<script src="morning.js"></script>
 <script src="script.js"></script>
 <script src="apps/email.js"></script>
 <script src="apps/sms.js"></script>

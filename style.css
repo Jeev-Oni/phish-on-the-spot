@@ -35,6 +35,8 @@ a{color:inherit;text-decoration:none}
 .start :focus-visible{outline-color:#fff}
 .textbtn{text-decoration:underline;margin-top:16px;padding:6px 0}
 .paper{background:#fff;color:var(--ink);padding:22px 24px;transform:rotate(-2deg);font-size:1.12rem}
+.paper{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 16px}
+.paper .ic{width:46px;height:46px;grid-row:1/3;margin:0}
 .paper b,.paper span{display:block;overflow-wrap:anywhere}
 .paper mark{background:var(--bad-bg);color:var(--bad);font-weight:700;box-shadow:0 3px 0 var(--bad)}
 .sample svg{display:block;width:110px;margin:8px 0 -14px 52%;fill:none;stroke:var(--buoy);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
@@ -52,10 +54,11 @@ a{color:inherit;text-decoration:none}
 .home{display:flex;align-items:center;gap:10px;font-weight:600;min-height:44px}
 .week{flex:1;display:flex;justify-content:center;gap:4px;height:100%}
 .week li{display:flex}
-.week a,.week .day{display:flex;align-items:center;justify-content:center;gap:5px;min-width:62px;padding:0 8px;color:#b3d6da}
+.week a,.week .day{display:flex;align-items:center;flex-direction:column;justify-content:center;min-width:72px;padding:0 8px;line-height:1.3;color:#b3d6da}
 .week a{color:var(--foam)}
 .week a:hover span{text-decoration:underline}
 .week i{font-style:normal;color:var(--buoy)}
+.week small{font-size:.8rem;font-weight:400}
 .week .here>*{color:#fff;font-weight:700;box-shadow:inset 0 -4px 0 var(--buoy)}
 .help{width:44px;height:44px;border-radius:50%;background:var(--buoy);color:#2d2000;font-weight:800;font-size:1.25rem;flex:none}
 .help:hover{background:#ffd97f}
@@ -73,7 +76,7 @@ a{color:inherit;text-decoration:none}
 
 /* The app being imitated */
 .appbar{display:flex;align-items:center;gap:12px;height:56px;padding:0 24px;background:var(--chrome)}
-.appbar .ic{color:var(--buoy)}
+.appbar .ic{width:30px;height:30px}
 .appbar b{font-size:1.15rem;font-weight:500}
 .appbar span{margin-left:auto;color:var(--muted)}
 .screen{flex:1;background:var(--panel);display:flex;flex-direction:column}
@@ -173,9 +176,9 @@ textarea{display:block;width:100%;background:var(--panel);border:1px solid var(-
   .gamebar{padding:0 4px;gap:2px}
   .home{width:44px;justify-content:center}.home span{display:none}
   .week{gap:0;justify-content:space-between;min-width:0}
-  .week li{flex:1;min-width:0}
-  .week a,.week .day{flex:1;min-width:0;padding:0;flex-direction:column;gap:0;font-size:.85rem;line-height:1.2}
-  .week i{font-size:.75rem}
+  .week li{flex:1 1 0;min-width:0}
+  .week a,.week .day{flex:1;min-width:0;padding:0;font-size:.85rem}
+  .week small{font-size:.75rem;letter-spacing:-.02em;white-space:nowrap}
   .appbar{height:48px;padding:0 16px}
   .ask{left:0;right:0;bottom:0;width:auto;max-height:62vh;border-radius:16px 16px 0 0;padding:14px 16px 16px}
   .clue label{min-height:44px;margin-bottom:6px}

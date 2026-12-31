@@ -46,6 +46,7 @@ function clock(s) {
 let shown = null; // the message on screen
 
 function route() {
+  Morning.stop();
   let [page, id] = location.hash.slice(1).split("/");
   if (!state) page = "start";
   else {
@@ -90,7 +91,7 @@ function showWeek(round) {
   const now = current();
   $("week").innerHTML = required.map(r => {
     const done = roundDone(r), here = r === (round || now);
-    const inner = `<span>${r.day.slice(0, 3)}</span>${done ? `<i aria-hidden="true">✓</i>` : ""}`;
+    const inner = `<span>${r.day.slice(0, 3)}${done ? `<i aria-hidden="true"> ✓</i>` : ""}</span><small>${r.short}</small>`;
     const label = `${r.day}, ${r.title}${done ? ", done" : ""}`;
     const to = r === now ? `day/${r.id}` : done && r.app ? `app/${r.id}` : "";
     return `<li class="${here ? "here" : ""} ${done ? "done" : ""}">${to
@@ -110,6 +111,8 @@ function showDay(r) {
     <button class="btn" id="open">${n && n < list.length ? "Continue" : r.button}</button>
   </section>`;
   $("open").onclick = () => go(r.app ? "app/" + r.id : "m/" + list.find(s => !finished(s)).id);
+  // The first time a day opens, show the night passing
+  if (!r.bonus && state.arrived !== r.id) { state.arrived = r.id; save(); Morning.play(r); }
 }
 
 const appbar = (app, right) => `<header class="appbar">${icon(app.icon)}<b>${app.name}</b><span>${right}</span></header>`;
@@ -355,7 +358,7 @@ function showResults() {
       `<li><a href="#m/${s.id}">${esc(s.title)}</a><span>It was ${s.isPhishing ? "phishing" : "legit"}</span></li>`).join("")}</ul>` : ""}
     <h2>Your result for the survey</h2>
     <textarea id="code" readonly rows="12" aria-label="Your result">${esc(text)}</textarea>
-    <div class="acts"><button class="btn" id="copy">Copy my result</button><a class="btn ghost" href="#day/${bonus.id}">${roundDone(bonus) ? "Review bonus emails" : "Try 5 bonus emails"}</a><button class="btn ghost" id="replay">Play again</button></div>
+    <div class="acts"><button class="btn" id="copy">Copy my result</button><a class="btn ghost" href="#day/${bonus.id}">${roundDone(bonus) ? "Review bonus emails" : "Try ${listOf(bonus).length} bonus emails"}</a><button class="btn ghost" id="replay">Play again</button></div>
   </section>`;
 
   $("copy").onclick = async () => {

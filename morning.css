@@ -1,0 +1,50 @@
+/* Night to morning, 3.4 seconds: rest 0.7s, turn 1.5s, read 0.8s, fade 0.4s */
+.morning{position:fixed;inset:0;z-index:30;overflow:hidden;color:#fff;background:var(--sea);cursor:pointer;
+  animation:daybreak 1.5s .7s ease-in-out backwards,leave .4s 3s ease-in forwards}
+body:has(.morning){animation:daybreak 1.5s .7s ease-in-out backwards} /* the strip beside the scrollbar */
+@keyframes daybreak{from{background:#04161c}}
+@keyframes leave{to{opacity:0}}
+
+.stars{position:absolute;inset:0 0 40%;animation:leave .8s .8s forwards;
+  background-image:radial-gradient(circle,#fff 1.500px,transparent 2px),radial-gradient(circle,var(--foam) 1px,transparent 1.500px),radial-gradient(circle,#fff 1px,transparent 1.500px);
+  background-size:310px 230px,190px 170px,430px 290px;background-position:40px 30px,120px 90px,250px 160px}
+
+/* The moon and the sun sit on opposite sides of a wheel that turns half way round */
+.orbit{position:absolute;left:74%;top:100%;width:0;height:0;animation:turn 1.5s .7s cubic-bezier(.5,0,.3,1) forwards}
+.orbit i{position:absolute;width:clamp(90px,17vmin,170px);aspect-ratio:1;border-radius:50%}
+.moon{transform:translate(-50%,calc(-50% - 74vh));background:#dfe9ea;box-shadow:inset -14px -8px 0 #b7cbce}
+.sun{transform:translate(-50%,calc(-50% + 74vh));background:var(--buoy)}
+@keyframes turn{to{transform:rotate(-180deg)}}
+
+.news{position:absolute;left:max(24px,50% - 496px);bottom:calc(150px + 9vh);right:24px}
+.news p{margin:0}
+.was{position:absolute;bottom:0;font-size:clamp(1.8rem,5vw,3rem);font-weight:700;line-height:1.1;animation:leave .4s .9s forwards}
+.now{opacity:0;animation:arrive .5s 1.6s cubic-bezier(.2,.8,.2,1) forwards}
+.now b{display:block;font:900 clamp(3.2rem,13vw,9rem)/.95 "Segoe UI Black","Arial Black",Roboto,sans-serif;letter-spacing:-.04em;margin-left:-.05em}
+.now span{display:block;margin-top:16px;font-size:1.5rem;font-weight:600}
+@keyframes arrive{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+
+/* The week. It hides the moon and the sun when they are below the ground. */
+.ground{position:absolute;left:0;right:0;bottom:0;height:150px;background:#073d48}
+.ground ol{position:relative;display:grid;grid-template-columns:repeat(6,1fr);width:min(1040px,100%);margin:0 auto;padding-top:38px}
+.ground li{position:relative;text-align:center;line-height:1.35;color:#b3d6da}
+.ground li::before{content:"";position:absolute;left:0;right:0;top:-39px;height:4px;background:#2c6a75}
+.ground li b,.ground li span{display:block}
+.ground li span{font-size:.9rem}
+.ground .past::before{background:var(--buoy)}
+.ground .today{animation:lit .3s 2.1s forwards}
+@keyframes lit{to{color:#fff}}
+.ground .mover{position:absolute;left:0;top:0;width:calc(100%/6);height:0;transform:translateX(calc(var(--to)*100%));animation:travel 1.4s .8s ease-in-out backwards}
+.ground .mover::before{content:none}
+.ground .mover .ic{position:absolute;left:50%;top:-25px;width:52px;height:52px;margin-left:-26px;animation:hop-over 1.4s .8s ease-in-out}
+@keyframes travel{from{transform:translateX(calc(var(--from)*100%))}}
+@keyframes hop-over{50%{transform:translateY(-46px) rotate(12deg)}}
+.ground .textbtn{position:absolute;right:max(24px,50% - 496px);bottom:4px;margin:0;min-width:44px;min-height:44px;color:var(--foam)}
+.ground :focus-visible{outline-color:#fff}
+@media (max-width:760px){
+  .orbit{left:70%}
+  .ground li b{font-size:.95rem}
+  .ground li span{font-size:.8rem}
+  .ground .mover .ic{width:44px;height:44px;margin-left:-22px;top:-21px}
+}
+@media (max-height:500px){.news{bottom:calc(150px + 10px)}.now b{font-size:3.6rem}}

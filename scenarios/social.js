@@ -92,6 +92,62 @@ SCENARIOS.push(
     tip: "Links from friends are often fine. Check that the message fits your chat and that the address is the real site."
   },
   {
+    id: "social-06", app: "social", isPhishing: true, threat: "Account scare",
+    title: "Account removal notice",
+    context: "You have a Connectly account. Connectly's website is connectly.com, and it shows account notices in your settings.",
+    evidence: {
+      name: "Connectly Help Center", short: "Help Center", kind: "Page", page: true, time: "10:12 AM",
+      facts: [
+        ["date", "Page created 5 days ago, 8 followers", "account"],
+        ["minus", "Not verified"],
+        ["globe", "No website listed"]
+      ],
+      chat: [
+        { day: "Your first chat with this page. Today, 10:12 AM" },
+        { them: `<p data-m="threat">Your account was reported for copyright and will be deleted in 24 hours.</p>
+<p>If this is a mistake, log in to appeal:</p>
+<p><button class="lnk" data-m="link" data-goes="https://connectly-appeal.help/login">connectly-appeal.help/login</button></p>` }
+      ]
+    },
+    notes: [
+      { at: "name", part: "The page's name", good: null, text: "Anyone can name a page \"Help Center\". The name proves nothing by itself." },
+      { at: "account", part: "The page's age and followers", good: false, text: "Connectly's own page would not be five days old with 8 followers." },
+      { at: "threat", part: "The warning", good: false, text: "Losing your account in 24 hours is a scare. A real notice would also be in your settings." },
+      { at: "link", part: "Where the link goes", good: false, text: "The domain is connectly‑appeal.help, not connectly.com. The login page there would steal your password." }
+    ],
+    best: "link",
+    explanation: "The page pretends to be Connectly. It scares you so you'll type your password on someone else's website.",
+    tip: "Open the app's settings yourself and look for the notice. If it isn't there, report the page."
+  },
+  {
+    id: "social-07", app: "social", isPhishing: false,
+    title: "Block treasurer collects money",
+    context: "Liza is your block's treasurer. On Monday, your class agreed that everyone will give her ₱150 for project materials.",
+    evidence: {
+      name: "Liza Ramos", short: "Liza", kind: "Friend", time: "9:40 AM",
+      facts: [
+        ["date", "Joined Connectly in 2020"],
+        ["people", "Friends with you since 2024, 41 mutual friends", "account"],
+        ["school", "Studies at Pacific State University"]
+      ],
+      chat: [
+        { day: "Today, 9:40 AM" },
+        { them: `<p>hi! <span data-m="amount">reminder about the ₱150 for our project materials</span></p>
+<p data-m="pay">you can hand it to me in class tomorrow</p>
+<p data-m="rush">no rush if you don't have it yet :)</p>` }
+      ]
+    },
+    notes: [
+      { at: "account", part: "The friendship on the profile", good: null, text: "It is Liza's account, but a friend's account can be hacked. This proves nothing by itself." },
+      { at: "amount", part: "The amount and the reason", good: true, text: "It matches what your class agreed on Monday." },
+      { at: "pay", part: "How to pay", good: true, text: "You'll hand it to Liza in person. A scammer would want it sent to an account." },
+      { at: "rush", part: "The last line", good: true, text: "She gives you time. A scammer would rush you." }
+    ],
+    best: "pay",
+    explanation: "You already knew about the ₱150, and you'll give it to Liza face to face. There is no link and no account to send money to.",
+    tip: "If a friend asks you to send money online instead, call them first to make sure it's really them."
+  },
+  {
     id: "social-01", app: "social", isPhishing: true, threat: "Small-fee scam",
     title: "Giveaway winner",
     context: "You don't follow this page. You haven't joined any giveaway on Connectly.",

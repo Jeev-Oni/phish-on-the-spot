@@ -60,6 +60,42 @@
       tip: "Don't tap the link. Open the bank's app yourself, or call the number on the back of your card."
     },
     {
+      id: "sms-06", app: "sms", isPhishing: false,
+      title: "Dentist appointment reminder",
+      context: "Last week you booked a checkup at Ngiti Dental for Wednesday at 2:00 PM. The clinic's phone number is on your appointment card.",
+      evidence: {
+        sender: "NgitiDental", time: "7:18 AM",
+        text: `Hi {name}! <span data-m="visit">Your checkup is tomorrow, Wednesday, 2:00 PM.</span><br><span data-m="reply">Reply YES to confirm,</span> or <span data-m="move">call the clinic if you need a new time.</span>`
+      },
+      notes: [
+        { at: "from", part: "The sender's name", good: null, text: "The name on a text can be faked. It proves nothing by itself." },
+        { at: "visit", part: "The appointment", good: true, text: "You booked this checkup, and the day and time are right." },
+        { at: "reply", part: "What it asks you to do", good: true, text: "It only wants a YES. It doesn't ask for a code, a payment or personal details." },
+        { at: "move", part: "How to change the time", good: true, text: "It tells you to call. You can use the number on your card instead of one from the text." }
+      ],
+      best: "visit",
+      explanation: "You made this booking yourself, and the details match. Replying YES gives nothing private away.",
+      tip: "If a reminder doesn't match what you booked, call the place using a number you already have."
+    },
+    {
+      id: "sms-07", app: "sms", isPhishing: false,
+      title: "Order shipped text",
+      context: "Yesterday you ordered and paid for a wireless mouse on TindaHub. The order number is TH-482913. TindaHub's website is tindahub.ph.",
+      evidence: {
+        sender: "TindaHub", time: "7:24 AM",
+        text: `<span data-m="order">Order TH-482913 has shipped.</span><br><span data-m="paid">It is fully paid.</span> Track it here:<br><button class="lnk" data-goes="https://tindahub.ph/track/482913"><span data-m="link">https://tindahub.ph/track/482913</span></button>`
+      },
+      notes: [
+        { at: "from", part: "The sender's name", good: null, text: "The name on a text can be faked. It proves nothing by itself." },
+        { at: "order", part: "The order number", good: true, text: "It is the number of the order you placed yesterday." },
+        { at: "paid", part: "What it says about payment", good: true, text: "You already paid, and it doesn't ask for more. Parcel scams add a small fee." },
+        { at: "link", part: "Where the link goes", good: true, text: "The domain is tindahub.ph, the store's real website." }
+      ],
+      best: "link",
+      explanation: "The order is yours, and the link goes to the store's real website. A link in a text isn't always a scam.",
+      tip: "Read the domain before you tap. You can also open the store's app and find the order there."
+    },
+    {
       id: "sms-02", app: "sms", isPhishing: true, threat: "Small-fee scam",
       title: "Parcel on hold",
       context: "You are not expecting a parcel. Biyahe Express is a delivery company. Its website is biyahe-express.com.ph.",

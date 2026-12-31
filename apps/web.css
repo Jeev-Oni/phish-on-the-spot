@@ -2,6 +2,7 @@
 /* Each site's colour for its mark, header and tile, and two light shades of it */
 .screen.web .movies{--site:#565660;--pale:#f2f2f3}
 .screen.web .shop{--site:#8a2f5c;--pale:#f7f0f4;--soft:#f1e6eb}
+.screen.web .scan{--site:#8a4b00;--pale:#f8f3ec;--soft:#f3e6d3}
 .screen.web .school{--site:#1d4e89;--pale:#eff3f7;--soft:#e2e8f0}
 .screen.web .bank{--site:#5b3a8c;--pale:#f3f1f7;--soft:#e9e5f0}
 .screen.web .mk{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:6px;background:var(--site);color:#fff}
@@ -29,7 +30,8 @@
 .screen.web .known b{color:var(--ink)}
 .screen.web .win{border:1px solid #afb8c1;border-radius:10px;margin-top:6px}
 .screen.web .tabs{display:flex;gap:4px;padding:6px 6px 0;background:#d0d7de;border-radius:9px 9px 0 0}
-.screen.web .tabs li{flex:0 1 300px;min-width:0}
+.screen.web .tabs li{min-width:0}
+.screen.web .tabs li:not(.on) b{position:absolute;width:1px;height:1px;clip-path:inset(50%)} /* only the icon fits */
 .screen.web .tabs li>*{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border-radius:8px 8px 0 0}
 .screen.web .tabs a:hover{background:#e3e8ec}
 .screen.web .tabs b{font-weight:400;font-size:.94rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -67,7 +69,7 @@
 .screen.web .shop .card{width:auto;max-width:640px;margin:24px 24px 0}
 .screen.web .shop .alert{padding:12px 26px;margin-bottom:22px}
 .screen.web .shop .alert p{margin:14px 0}
-.screen.web .shop .lnk{min-height:32px}
+.screen.web .shop .lnk:not(.cta){min-height:32px}
 .screen.web .shop dl{display:grid;grid-template-columns:auto 1fr;gap:10px 32px}
 .screen.web .shop dt{color:var(--ink2)}
 

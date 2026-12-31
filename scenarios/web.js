@@ -1,5 +1,6 @@
 /* Website scenarios. See the header of story.js for what each field means.
    evidence: tab = the page's title, site = which design to draw, address = the address bar, body = the page.
+   signedIn = the page greets the player by name.
    <div class="fld">Label</div> draws an empty form box. Nothing can be typed in it. */
 SCENARIOS.push(
   {
@@ -33,7 +34,7 @@ SCENARIOS.push(
     title: "New login notice",
     context: "You signed in to TindaHub a few minutes ago on this Windows laptop, in Manila. TindaHub's website is tindahub.ph.",
     evidence: {
-      tab: "Account security - TindaHub", site: "shop",
+      tab: "Account security - TindaHub", site: "shop", signedIn: true,
       address: `https://www.<span data-m="address">tindahub.ph</span>/account/security`,
       body: `<h1>Account security</h1>
 <div class="alert"><p>We noticed a new login from <span data-m="details">a&nbsp;Windows laptop in Manila.</span></p>
@@ -72,6 +73,50 @@ SCENARIOS.push(
     best: "address",
     explanation: "The address changed, but it still ends in your school's domain. Many websites keep their login page in a separate section.",
     tip: "When an address changes, read the end of the domain. If it is still the one you know, you are on the same website."
+  },
+  {
+    id: "web-06", app: "web", isPhishing: true, threat: "Fake virus alert",
+    title: "Virus warning page",
+    context: "You were looking for a free PDF converter when this page opened. Your laptop's own antivirus shows no problems.",
+    evidence: {
+      tab: "Warning! Viruses found", site: "scan",
+      address: `https://<span data-m="address">pc-safety-alert.online</span>/scan`,
+      body: `<h1><span data-m="scan">We scanned your laptop and found 5 viruses</span></h1>
+<p class="alert" data-m="threat">Do not close this page. Your files will be deleted.</p>
+<p><button class="lnk cta" data-m="download" data-goes="https://pc-safety-alert.online/SafetyCleaner.exe">Remove viruses now</button></p>`
+    },
+    notes: [
+      { at: "address", part: "The web address", good: false, text: "You have never heard of pc‑safety‑alert.online, and it isn't the maker of your antivirus." },
+      { at: "scan", part: "The scan result", good: false, text: "A website can't scan your laptop. Only a program installed on it can, and yours shows no problems." },
+      { at: "threat", part: "The warning about your files", good: false, text: "It wants you to panic. Closing a web page can't delete your files." },
+      { at: "download", part: "Where the button goes", good: false, text: "It downloads a program called SafetyCleaner.exe. That program could be the real virus." }
+    ],
+    best: "scan",
+    explanation: "The viruses are made up. The page wants you to install its program, which could harm your laptop.",
+    tip: "Close the tab. If you're worried, open the antivirus already on your laptop and run a scan there."
+  },
+  {
+    id: "web-07", app: "web", isPhishing: true, threat: "Fake shop",
+    title: "Flash sale page",
+    context: "You clicked an ad for a TindaHub sale. TindaHub's website is tindahub.ph. It accepts cards, e-wallets and cash on delivery.",
+    evidence: {
+      tab: "Flash sale - TindaHub", site: "shop",
+      address: `https://www.<span data-m="address">tindahub-sale.shop</span>/flash`,
+      body: `<h1>Flash sale: wireless earbuds</h1>
+<div class="alert"><p><span data-m="price">Now ₱199, was ₱4,990</span></p>
+<p><span data-m="stock">Only 2 left. 14 people are looking at this.</span></p>
+<p><span data-m="pay">Bank transfer only. No cash on delivery.</span></p></div>
+<p><button class="lnk cta" data-goes="https://www.tindahub-sale.shop/pay">Buy now</button></p>`
+    },
+    notes: [
+      { at: "address", part: "The web address", good: false, text: "The domain is tindahub‑sale.shop. The real store is tindahub.ph." },
+      { at: "price", part: "The price", good: false, text: "Almost everything is taken off the price. A deal this big is bait." },
+      { at: "stock", part: "The number left", good: false, text: "It rushes you so you'll pay before checking the address." },
+      { at: "pay", part: "How to pay", good: false, text: "A bank transfer is hard to get back. The real TindaHub also takes cards and cash on delivery." }
+    ],
+    best: "address",
+    explanation: "The page copies TindaHub's look, but the address belongs to someone else. You would pay and receive nothing.",
+    tip: "Open the store's app or type its address yourself. If the sale is real, you'll find it there too."
   },
   {
     id: "web-02", app: "web", isPhishing: true, threat: "Fake login page",

@@ -5,6 +5,7 @@ APPS.web = (() => {
     movies: ["Movie pop-up", `<path d="M4 8h16v11H4zM4 8l3-4M9 8l3-4M14 8l3-4"/>`],
     shop: ["TindaHub", `<path d="M4 10h16l-1.500 10h-13zM8 10c0-7 8-7 8 0"/>`],
     school: ["Pacific State University", `<path d="M3 9c3-3 6-3 9 0s6 3 9 0M3 15c3-3 6-3 9 0s6 3 9 0"/>`],
+    scan: ["PC Safety Alert", `<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8v5M12 16v.300"/>`],
     bank: ["LakbayBank", `<path d="M9 20l2-16M15 20L13 4M12 8v1M12 13v1.500M12 18v2M3 20h18"/>`]
   };
   const svg = d => `<svg class="ic" aria-hidden="true" viewBox="0 0 24 24">${d}</svg>`;
@@ -17,7 +18,7 @@ APPS.web = (() => {
     const e = s.evidence, name = SITES[e.site][0], body = fill(e.body);
     // The movie site behind the pop-up is scenery
     if (e.site === "movies") return `<div class="behind" aria-hidden="true"><b>Free movies</b>${"<i></i>".repeat(10)}</div><div class="card">${body}</div>`;
-    return `<div class="brand">${mark(s)}<b>${name}</b>${e.site === "shop" ? `<span>Hi, ${esc(state.name)}</span>` : ""}</div><div class="card">${body}</div>`;
+    return `<div class="brand">${mark(s)}<b>${name}</b>${e.signedIn ? `<span>Hi, ${esc(state.name)}</span>` : ""}</div><div class="card">${body}</div>`;
   }
 
   return {
@@ -30,7 +31,7 @@ APPS.web = (() => {
       return `<article class="win">
         <ul class="tabs" aria-label="Open tabs">${list.map(t => t === s
           ? `<li class="on"><span aria-current="page">${mark(t)}<b>${esc(t.evidence.tab)}</b></span></li>`
-          : `<li><a href="#m/${t.id}">${mark(t)}<b>${esc(t.evidence.tab)}</b></a></li>`).join("")}</ul>
+          : `<li><a href="#m/${t.id}" title="${esc(t.evidence.tab)}">${mark(t)}<b>${esc(t.evidence.tab)}</b></a></li>`).join("")}</ul>
         <div class="bar">
           <button data-toggle="conn" aria-expanded="false" aria-controls="conn" aria-label="About this connection" title="About this connection">${lock}<i class="more" aria-hidden="true"></i></button>
           <p class="addr">${e.address.replace("<span", "<wbr><span").replace(/(\w\/)(?=\w)/g, "$1<wbr>")}</p>
