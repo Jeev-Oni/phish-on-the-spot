@@ -31,8 +31,12 @@
     <h1>Phish on the Spot</h1>
     <p>One school week, 28 messages. Some are real and some are scams. Look at the evidence and keep your ₱10,000 safe.</p>
     <form id="startForm">
-      <label for="name">Your nickname</label>
-      <div class="field"><input id="name" type="text" maxlength="20" autocomplete="off" required><button class="btn">Start the week</button></div>
+      <div class="fields">
+        <div><label for="name">Your nickname</label><input id="name" type="text" maxlength="20" autocomplete="off" required></div>
+        <div><label for="age">Your age group</label><select id="age" required><option value="" hidden></option><option>Under 18</option><option>18 to 24</option><option>25 to 34</option><option>35 to 44</option><option>45 to 59</option><option>60 or older</option><option>Prefer not to say</option></select></div>
+      </div>
+      <label class="agree"><input type="checkbox" id="agree"><span>Save my nickname, age group and game results for a class study. You can still play without this.</span></label>
+      <button class="btn">Start the week</button>
     </form>
     <button class="textbtn" id="resume" hidden>Continue your last game</button>
   </div>
@@ -70,6 +74,7 @@
 <script src="scenarios/web.js"></script>
 <script src="morning.js"></script>
 <script src="script.js"></script>
+<script src="sheet.js"></script>
 <script src="apps/email.js"></script>
 <script src="apps/sms.js"></script>
 <script src="apps/social.js"></script>

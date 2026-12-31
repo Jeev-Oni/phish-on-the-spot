@@ -120,6 +120,7 @@ function route() {
   else if (page === "day") showDay(round);
   else showResults();
   showWallet(answered);
+  if (page === "day" || page === "results") Sheet.sync();
   window.scrollTo(0, 0);
 }
 
@@ -220,10 +221,12 @@ function clueFeedback(s, a, ok) {
 }
 
 const nextOf = (s, r) => {
+  if (r.test != null) { const l = tested(); return l[l.indexOf(s) + 1]; } // reading the eight test answers one after another
   const l = listOf(r), i = l.indexOf(s);
   return r.app ? [...l.slice(i + 1), ...l.slice(0, i)].find(x => !finished(x)) : null;
 };
-const nextText = (s, r) => nextOf(s, r) ? `Next ${APPS[r.app].one}` : r.app ? afterText(r) : "Back to results";
+const tested = () => required.filter(r => r.test != null).flatMap(listOf);
+const nextText = (s, r) => nextOf(s, r) ? r.app ? `Next ${APPS[r.app].one}` : "Next answer" : r.app ? afterText(r) : "Back to results";
 
 function answer(s, phish) {
   clock(null);
@@ -447,7 +450,7 @@ function showResults() {
   const left = money(), scams = (phish.length - p) * WALLET.scam, doubts = (legit.length - l) * WALLET.doubt;
   const cost = scams && doubts ? `Scams took ${peso(scams)}, and doubting real messages cost ${peso(doubts)}.`
     : scams ? `Scams took ${peso(scams)}.` : doubts ? `Doubting real messages cost ${peso(doubts)}.` : "No scam got a single peso from you.";
-  const missed = all.filter(s => !correct(s)), threats = [...new Set(missed.map(s => s.threat).filter(Boolean))];
+  const missed = all.filter(s => !correct(s)), week = missed.filter(s => roundOf(s).app), threats = [...new Set(missed.map(s => s.threat).filter(Boolean))];
   const secs = Math.round(Object.values(state.time).reduce((a, b) => a + b, 0) / 1000), time = `${Math.floor(secs / 60)}m ${secs % 60}s`;
 
   const advice = !missed.length ? "You read every message correctly. Keep checking, even when you feel sure."
@@ -464,6 +467,7 @@ function showResults() {
 
   $("panel").innerHTML = `<section class="results">
     <h1>${esc(state.name)}, you got ${score} of ${all.length} right</h1>
+    <p id="saved" role="status" hidden></p>
     <div class="purse"><p><b>${peso(left)}</b> of ${peso(WALLET.start)} left</p><i><i style="width:${left / WALLET.start * 100}%"></i></i>
       <p>${cost} Sunday and Friday are counted now too.</p></div>
     <p>${advice}</p>
@@ -472,11 +476,16 @@ function showResults() {
     <dl class="split"><div><dt>Phishing caught</dt><dd>${p} of ${phish.length}</dd></div>
       <div><dt>Legit recognized</dt><dd>${l} of ${legit.length}</dd></div></dl>
     ${threats.length ? `<h2>Scams that got past you</h2><p>${threats.join(", ")}</p>` : ""}
-    ${missed.length ? `<h2>Worth another look</h2><ul class="again">${missed.map(s =>
+    <h2>Your Sunday and Friday answers</h2>
+    <p>Open each one to see why it was phishing or legit.</p>
+    <div class="tests">${[required[0], required.at(-1)].map(r => `<div><h3>${r.day}</h3><ul class="again">${listOf(r).map(s =>
+      `<li><a href="#m/${s.id}">${esc(s.title)}</a>${badge(s)}</li>`).join("")}</ul></div>`).join("")}</div>
+    ${week.length ? `<h2>Missed during the week</h2><ul class="again">${week.map(s =>
       `<li><a href="#m/${s.id}">${esc(s.title)}</a><span>It was ${s.isPhishing ? "phishing" : "legit"}</span></li>`).join("")}</ul>` : ""}
-    <h2>Your result for the survey</h2>
-    <textarea id="code" readonly rows="13" aria-label="Your result">${esc(text)}</textarea>
-    <div class="acts"><button class="btn" id="copy">Copy my result</button><a class="btn ghost" href="#day/${bonus.id}">${roundDone(bonus) ? "Review bonus emails" : "Try ${listOf(bonus).length} bonus emails"}</a><button class="btn ghost" id="replay">Play again</button></div>
+    <div id="mine"><h2>Your result as text</h2>
+      <textarea id="code" readonly rows="13" aria-label="Your result">${esc(text)}</textarea>
+      <button class="btn" id="copy">Copy my result</button></div>
+    <div class="acts"><a class="btn ghost" href="#day/${bonus.id}">${roundDone(bonus) ? "Review bonus emails" : "Try ${listOf(bonus).length} bonus emails"}</a><button class="btn ghost" id="replay">Play again</button></div>
   </section>`;
 
   $("copy").onclick = async () => {
@@ -485,22 +494,23 @@ function showResults() {
     catch { $("code").select(); ok = document.execCommand("copy"); }
     $("copy").textContent = ok ? "Copied" : "Select the text above and copy it";
   };
-  $("replay").onclick = () => { newGame(state.name); onward(); };
+  $("replay").onclick = () => { newGame(state.name, state.age, state.agree); onward(); };
 }
 
 /* ---------- Start ---------- */
 
-function newGame(name) {
+function newGame(name, age, agree) {
   const attempt = state?.name === name ? state.attempt + 1 : 1;
   clock(null);
-  state = { name, attempt, order: Math.random() < .5 ? "AB" : "BA", answers: {}, time: {}, looked: {}, end: 0 };
+  const id = crypto.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2); // tells one game from another in the Sheet
+  state = { id, name, age, agree, start: Date.now(), attempt, order: Math.random() < .5 ? "AB" : "BA", answers: {}, time: {}, looked: {}, end: 0 };
   shownMoney = WALLET.start;
   save();
 }
 
 $("startForm").onsubmit = ev => {
   ev.preventDefault();
-  newGame($("name").value.trim() || "Player");
+  newGame($("name").value.trim() || "Player", $("age").value, $("agree").checked);
   Guide.start("day/" + ROUNDS[0].id);
 };
 $("resume").onclick = onward;
