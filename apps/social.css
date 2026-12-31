@@ -89,3 +89,9 @@
   .screen.social .card{padding-left:90px}
   .screen.social #facts{gap:6px}
 }
+@media (max-height:780px) and (min-width:761px){
+  .screen.social .view{position:absolute;top:10px;right:16px}
+  .screen.social .card h1{padding-right:150px}
+}
+/* The explanation has the profile open already */
+.screen.social[data-step=review] .view{display:none}

@@ -49,7 +49,7 @@
       context: "You have a LakbayBank account. The bank's website is lakbaybank.com.ph, and its texts come from the name “LakbayBank”.",
       evidence: {
         sender: "0900 123 4567", time: "7:11 AM",
-        text: `<span data-m="name">LAKBAY BANK:</span> Your <span data-m="locked">acct is LOCKED.</span><br>Verify now to unlock<br><button class="lnk" data-goes="http://spot.ly-link.co/lb-unlock"><span data-m="link">http://spot.ly-link.co/lb-unlock</span></button>`
+        text: `<span data-m="name">LAKBAY BANK:</span> Your <span data-m="locked">acct is LOCKED.</span><br>Verify now to unlock<br><button class="lnk" data-m="link" data-goes="http://spot.ly-link.co/lb-unlock">http://spot.ly-link.co/lb-unlock</button>`
       },
       notes: [
         { at: "from", part: "The sender", good: false, text: "This is an ordinary mobile number. Your bank's texts come from the name LakbayBank." },
@@ -87,7 +87,7 @@
       context: "Yesterday you ordered and paid for a wireless mouse on TindaHub. The order number is TH-482913. TindaHub's website is tindahub.ph.",
       evidence: {
         sender: "TindaHub", time: "7:24 AM",
-        text: `<span data-m="order">Order TH-482913 has shipped.</span><br><span data-m="paid">It is fully paid.</span> Track it here:<br><button class="lnk" data-goes="https://tindahub.ph/track/482913"><span data-m="link">https://tindahub.ph/track/482913</span></button>`
+        text: `<span data-m="order">Order TH-482913 has shipped.</span><br><span data-m="paid">It is fully paid.</span> Track it here:<br><button class="lnk" data-m="link" data-goes="https://tindahub.ph/track/482913">https://tindahub.ph/track/482913</button>`
       },
       notes: [
         { at: "from", part: "The sender's name", good: null, text: "The name on a text can be faked. It proves nothing by itself." },
@@ -106,7 +106,7 @@
       context: "You are not expecting a parcel. Biyahe Express is a delivery company. Its website is biyahe-express.com.ph.",
       evidence: {
         sender: "BIYAHEXP", time: "3:26 PM",
-        text: `Biyahe Express: <span data-m="parcel">Your parcel is on hold</span> due to an <span data-m="fee">unpaid ₱25 customs fee. Pay within 24h</span> to avoid return: <button class="lnk" data-goes="https://biyahe-express-ph.top/pay"><span data-m="link">https://biyahe-express-ph.top/pay</span></button>`
+        text: `Biyahe Express: <span data-m="parcel">Your parcel is on hold</span> due to an <span data-m="fee">unpaid ₱25 customs fee. Pay within 24h</span> to avoid return: <button class="lnk" data-m="link" data-goes="https://biyahe-express-ph.top/pay">https://biyahe-express-ph.top/pay</button>`
       },
       notes: [
         { at: "from", part: "The sender's name", good: null, text: "The name on a text can be faked. It proves nothing by itself." },

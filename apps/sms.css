@@ -43,8 +43,6 @@
 .screen.sms .bub .goes{margin:8px 0 6px}
 
 /* Outlines on a dark background */
-.screen.sms[data-step=review] .latest p{line-height:2.05}
-.screen.sms .bub .mark[data-n]{margin:0 5px 0 8px} /* room for the number */
 .screen.sms .mark.bad,.screen.sms .lines .bad{--c:#ff8a80}
 .screen.sms .mark.good,.screen.sms .lines .good{--c:#6fd08c}
 .screen.sms .mark.neutral,.screen.sms .lines .neutral{--c:#b4b8bd}

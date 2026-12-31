@@ -202,7 +202,7 @@ function showMessage(s, round) {
         <button class="btn" id="confirm" disabled>Confirm</button>
       </form>` : ""}`;
 
-  if (step !== "ask") openEverything();
+  if (step !== "ask") { openEverything(); s.notes.forEach(n => region(n.at).classList.add("part")); }
   if (step === "ask") $("ask").querySelectorAll("[data-answer]").forEach(b => b.onclick = () => answer(s, b.dataset.answer === "1"));
   if (step === "clue") pickClue(s);
   fitSheet();
@@ -259,14 +259,14 @@ function line(el, to, cls, lane = 0) {
   const o = $("sheet").getBoundingClientRect(), edge = $("msg").getBoundingClientRect().right - o.left;
   const r = [...el.getClientRects()].pop();
   if (!r) return;
-  // Leave from the side of the box, or from its bottom corner when words follow on the same line
-  const next = document.createRange();
-  if (el.nextSibling) next.selectNode(el.nextSibling);
-  const words = el.nextSibling?.textContent.trim() && [...next.getClientRects()].some(n => n.width > 2 && n.top < r.bottom - 4 && n.bottom > r.top + 4 && n.left >= r.right - 2);
-  const x = r.right - o.left + 5, y = (words ? r.bottom + 4 : r.top + r.height / 2) - o.top;
+  const x = r.right - o.left + (el.matches(".cta,.file,.card") ? 6 : 0), y0 = r.top + r.height / 2 - o.top;
+  // In the address bar the rest of the address follows, so the line first drops below the bar
+  const bar = el.closest(".addr"), drop = bar && el.nextSibling?.textContent.trim();
+  const y = drop ? bar.getBoundingClientRect().bottom + 5 - o.top : y0;
+  const from = drop ? `M${x - 14} ${r.bottom - o.top}V${y - 5}q0 5 5 5` : `M${x} ${y}`;
   const ty = Math.abs(to.y - y) < 14 ? y : to.y;
   const turn = edge + 6 + lane * 6, r2 = Math.min(8, Math.abs(ty - y) / 2, to.x - turn), down = ty > y ? r2 : -r2; // rounded corners
-  $("lines").insertAdjacentHTML("beforeend", `<path class="${cls}" pathLength="1" d="M${x} ${y}H${turn - r2}q${r2} 0 ${r2} ${down}V${ty - down}q0 ${down} ${r2} ${down}H${to.x}"/>`);
+  $("lines").insertAdjacentHTML("beforeend", `<path class="${cls}" pathLength="1" d="${from}H${turn - r2}q${r2} 0 ${r2} ${down}V${ty - down}q0 ${down} ${r2} ${down}H${to.x}"/>`);
 }
 
 function pickClue(s) {
@@ -418,7 +418,8 @@ function toggle(b, open = $(b.dataset.toggle).hidden) {
 }
 function openEverything() {
   $("msg").querySelectorAll("[data-toggle]").forEach(b => toggle(b, true));
-  $("msg").querySelectorAll("[data-goes],[data-file]").forEach(reveal);
+  // A link that already shows its whole address doesn't need it repeated
+  $("msg").querySelectorAll("[data-goes],[data-file]").forEach(el => el.dataset.goes?.endsWith(el.textContent.trim()) || reveal(el));
 }
 const inspectable = ev => ev.target.closest?.("[data-goes],[data-file]");
 

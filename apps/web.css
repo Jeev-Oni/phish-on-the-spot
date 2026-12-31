@@ -44,8 +44,6 @@
 .screen.web .more{border:5px solid transparent;border-top-color:currentColor;border-bottom:0}
 .screen.web .addr{flex:1;min-width:0;padding:8px 16px;background:#fff;border:1px solid #8c959f;border-radius:8px;font-size:1.13rem;overflow-wrap:anywhere}
 .screen.web .addr [data-m]{white-space:nowrap}
-/* Room for the outline once the parts are marked */
-.screen.web:not([data-step=ask]) .addr [data-m]{margin:0 7px}
 .screen.web .conn{padding:6px 12px 12px 34px;background:#f6f8fa}
 .screen.web .conn span{display:inline-flex;align-items:center;gap:8px}
 
@@ -96,7 +94,6 @@
   .screen.web .bar{padding:4px 6px;gap:2px}
   .screen.web .bar button{width:44px}
   .screen.web .addr{padding:8px 12px}
-  .screen.web:not([data-step=ask]) .addr{line-height:2.2}
   .screen.web .movies .card{box-shadow:6px 6px 0 rgba(0,0,0,.35)}
   .screen.web .card{padding:14px 16px}
   .screen.web .fld{grid-template-columns:8em 1fr}
@@ -110,4 +107,5 @@
   .screen.web .movies{padding:8px 0 18px}
   .screen.web .movies .card{width:min(500px,100% - 24px)}
   .screen.web .fld{margin-bottom:6px}
+  .screen.web .shop .alert p{margin:6px 0}
 }
