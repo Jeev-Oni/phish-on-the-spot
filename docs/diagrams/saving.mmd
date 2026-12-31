@@ -1,0 +1,4 @@
+flowchart TB
+  P[Game in the player's browser<br/>answers kept in the open tab] -->|Only if the player agreed<br/>after each finished day| A[Apps Script web app<br/>checks every value]
+  A -->|One row per game| R[(Google Sheet<br/>Responses tab)]
+  R --> S[Summary tab<br/>averages and comparisons]
