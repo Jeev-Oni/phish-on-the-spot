@@ -4,7 +4,7 @@
 .screen.email .rows{border-top:1px solid var(--line)}
 .screen.email .rows li{border-bottom:1px solid var(--line)}
 .screen.email .rows a:hover{background:var(--raise)}
-.screen.email .rows .read{background:#1e1f20}
+.screen.email .rows .read{background:#04131b}
 .screen.email .rows li>*{display:flex;align-items:center;gap:16px;min-height:54px;padding:0 24px}
 .screen.email .who{width:210px;flex:none;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .screen.email .what{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
@@ -12,7 +12,7 @@
 .screen.email .read .who,.screen.email .read .what b,.screen.email .old .who{font-weight:400;color:var(--muted)}
 .screen.email .rows time{font-size:.88rem;color:var(--muted);flex:none;min-width:62px;text-align:right}
 
-.screen.email .sheet{--pick:#b36b00;background:#fff;color:var(--ink)}
+.screen.email .sheet{--pick:var(--indigo);background:#fff;color:var(--ink)}
 .screen.email .msg{padding:12px 32px 16px}
 .screen.email .known{background:#eef1f4;color:var(--ink)}
 .screen.email .known b{color:var(--ink)}

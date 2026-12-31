@@ -200,12 +200,12 @@ function showMessage(s, round) {
     : step === "clue" ? `<form class="ask clue" id="ask" aria-label="Your clue">
         <h2 id="clueQ" tabindex="-1">You said ${a.phish ? "phishing. What gave it away?" : "legit. What convinced you?"}</h2>
         <div role="radiogroup" aria-labelledby="clueQ" id="parts"></div>
-        <button class="btn" id="confirm" disabled>Confirm</button>
+        <div class="pick"><button type="button" class="btn ghost" id="change">Change answer</button><button class="btn" id="confirm" disabled>Confirm</button></div>
       </form>` : ""}`;
 
   if (step !== "ask") { openEverything(); s.notes.forEach(n => region(n.at).classList.add("part")); }
   if (step === "ask") $("ask").querySelectorAll("[data-answer]").forEach(b => b.onclick = () => answer(s, b.dataset.answer === "1"));
-  if (step === "clue") pickClue(s);
+  if (step === "clue") { pickClue(s); $("change").onclick = () => change(s); }
   fitSheet();
   if (step === "review") {
     explain(s);
@@ -234,6 +234,14 @@ function answer(s, phish) {
   if (s === PRACTICE) practice = a; else state.answers[s.id] = a;
   save(); route();
   $("clueQ").focus({ preventScroll: true });
+}
+
+// Nothing has been revealed yet, so the player may still change their mind
+function change(s) {
+  const was = answerOf(s).phish;
+  if (s === PRACTICE) practice = null; else delete state.answers[s.id];
+  save(); route();
+  $("ask").querySelector(`[data-answer="${+was}"]`).focus({ preventScroll: true });
 }
 
 function finish(s, clue) {
