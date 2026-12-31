@@ -6,6 +6,7 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+html{scrollbar-gutter:stable} /* keeps the page from shifting when a scrollbar appears */
 body{margin:0;background:var(--chrome);color:var(--text);font:16px/1.55 "Segoe UI",Roboto,system-ui,sans-serif}
 body[data-page=start],body[data-page=day]{background:var(--sea)}
 h1,h2,p,ul,ol,dl,dd,figure{margin:0}
@@ -46,7 +47,7 @@ a{color:inherit;text-decoration:none}
 
 /* Game bar: teal belongs to the game, dark belongs to the app being imitated */
 .game{min-height:100vh;display:flex;flex-direction:column}
-.gamebar{display:flex;align-items:center;gap:24px;height:56px;padding:0 20px;background:var(--sea);color:#fff;position:sticky;top:0;z-index:4}
+.gamebar{display:flex;align-items:center;gap:24px;height:56px;padding:0 max(20px,50% - 500px);background:var(--sea);color:#fff;position:sticky;top:0;z-index:4}
 .gamebar :focus-visible{outline-color:#fff}
 .home{display:flex;align-items:center;gap:10px;font-weight:600;min-height:44px}
 .week{flex:1;display:flex;justify-content:center;gap:4px;height:100%}
@@ -58,10 +59,11 @@ a{color:inherit;text-decoration:none}
 .week .here>*{color:#fff;font-weight:700;box-shadow:inset 0 -4px 0 var(--buoy)}
 .help{width:44px;height:44px;border-radius:50%;background:var(--buoy);color:#2d2000;font-weight:800;font-size:1.25rem;flex:none}
 .help:hover{background:#ffd97f}
-.panel{flex:1;min-width:0;display:flex;flex-direction:column}
+/* The game stays in a centered 1040px column. The bar above and the pop-up line up with it. */
+.panel{flex:1;min-width:0;width:100%;max-width:1040px;margin:0 auto;display:flex;flex-direction:column}
 
 /* Day card */
-.daycard{margin:auto 0;padding:32px clamp(24px,10vw,150px) 80px}
+.daycard{margin:auto 0;padding:32px 24px 80px}
 .daycard h1{font:900 clamp(3.2rem,13vw,9rem)/.95 "Segoe UI Black","Arial Black",Roboto,sans-serif;letter-spacing:-.04em;margin-left:-.05em}
 .daycard p{font-size:1.25rem;max-width:44ch;margin:20px 0 28px}
 .daycard .last{color:var(--foam);font-size:1rem;margin:0 0 20px}
@@ -94,7 +96,7 @@ a{color:inherit;text-decoration:none}
 .status{position:fixed;left:0;bottom:0;max-width:75vw;background:#3c4043;color:#fff;padding:4px 12px;font-size:.88rem;border-radius:0 6px 0 0;z-index:6;pointer-events:none;overflow-wrap:anywhere}
 
 /* Answer pop-up */
-.ask{position:fixed;right:28px;bottom:24px;width:340px;max-height:calc(100vh - 150px);overflow:auto;background:#1e1f20;border-radius:14px;padding:18px;box-shadow:0 10px 36px rgba(0,0,0,.45);z-index:5}
+.ask{position:fixed;right:max(28px,50% - 492px);bottom:24px;width:340px;max-height:calc(100vh - 150px);overflow:auto;background:#1e1f20;border-radius:14px;padding:18px;box-shadow:0 10px 36px rgba(0,0,0,.45);z-index:5}
 .known b{color:var(--buoy)}
 .ask .known{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px;overflow-wrap:break-word}
 .ask h2{font-size:1.12rem;line-height:1.4;margin-bottom:12px;outline:0}
@@ -151,6 +153,12 @@ a{color:inherit;text-decoration:none}
 textarea{display:block;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;resize:none}
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
 
+/* Wide screens: a message with nothing beside it stays narrow, with the descriptions right next to it.
+   This keeps the lines short. Chat lists and the browser window need the wider column. */
+@media (min-width:1101px){
+  .screen:not(:has(.chats,.rail,.win)) .sheet{grid-template-columns:570px minmax(0,1fr)}
+  .screen:not(:has(.chats,.rail,.win)) .notes li{width:400px}
+}
 @media (max-width:1100px){
   .sheet{display:block}
   .lines{display:none}

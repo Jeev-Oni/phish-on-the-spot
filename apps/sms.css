@@ -53,8 +53,10 @@
 .screen.sms .mark[data-n]::before{color:#17191b}
 
 @media (min-width:1101px){
-  .screen.sms .talk header{margin-right:-390px} /* the rule runs on under the notes column */
-  .screen.sms .msg:has(.chats){display:grid;grid-template:56px auto 1fr/300px minmax(0,1fr)}
+  .screen.sms .talk header{margin-right:-470px} /* the rule runs on under the notes column */
+  .screen.sms .msg:has(.chats) header{margin-right:-390px}
+  .screen.sms .msg:has(.chats){display:grid;grid-template:56px auto 1fr/268px minmax(0,1fr)}
+  .screen.sms .msg .chats li>*{gap:0 10px;padding:11px 12px} /* room for a full phone number */
   .screen.sms .msg:has(.chats) .back{grid-area:1/1;margin:0;padding-left:16px;background:var(--side)}
   .screen.sms .msg .chats{grid-area:2/1/4}
   .screen.sms .msg:has(.chats) .known{grid-area:1/2/3}

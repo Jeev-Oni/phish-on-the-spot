@@ -120,18 +120,19 @@ const Guide = (() => {
       bubble.style.cssText = `left:${(W - bubble.offsetWidth) / 2}px;top:${(H - bubble.offsetHeight) / 2}px`;
       return;
     }
-    const rs = els.map(p => p.getBoundingClientRect()), pad = STEPS[i].both && wide() ? 26 : 8;
-    const x = Math.max(0, Math.min(...rs.map(r => r.left)) - pad), y = Math.max(0, Math.min(...rs.map(r => r.top)) - pad);
-    const x2 = Math.min(W, Math.max(...rs.map(r => r.right)) + pad), y2 = Math.min(H, Math.max(...rs.map(r => r.bottom)) + pad);
+    const rs = els.map(p => p.getBoundingClientRect()), padX = STEPS[i].both && wide() ? 26 : 8, padY = Math.min(padX, 14);
+    const x = Math.max(0, Math.min(...rs.map(r => r.left)) - padX), y = Math.max(0, Math.min(...rs.map(r => r.top)) - padY);
+    const x2 = Math.min(W, Math.max(...rs.map(r => r.right)) + padX), y2 = Math.min(H, Math.max(...rs.map(r => r.bottom)) + padY);
     clear(x, y, x2, y2);
 
+    const askLeft = $("ask") && wide() ? $("ask").getBoundingClientRect().left : W; // never cover the answer pop-up
     const bw = bubble.offsetWidth, bh = bubble.offsetHeight, gap = 18;
     const clampX = v => Math.max(12, Math.min(v, W - bw - 12)), clampY = v => Math.max(12, Math.min(v, H - bh - 12));
     const [bx, by] = x - bw - gap >= 12 ? [x - bw - gap, clampY((y + y2 - bh) / 2)]
       : y2 + gap + bh <= H - 12 ? [clampX((x + x2 - bw) / 2), y2 + gap]
       : y - gap - bh >= 12 ? [clampX((x + x2 - bw) / 2), y - gap - bh]
       : x2 + gap + bw <= W - 12 ? [x2 + gap, clampY((y + y2 - bh) / 2)]
-      : [clampX((x + x2 - bw) / 2), H - bh - 12];
+      : [clampX(Math.min((x + x2 - bw) / 2, askLeft - bw - 16)), H - bh - 12];
     bubble.style.cssText = `left:${bx}px;top:${by}px`;
   }
 
