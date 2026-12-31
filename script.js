@@ -144,16 +144,16 @@ function showMessage(s, round) {
       <h2>${ok ? "✓ Correct." : "✕ Not quite."} This ${app.one} is ${s.isPhishing ? "phishing" : "legit"}.</h2>
       <p>${esc(s.explanation)} ${clueFeedback(s, a, ok)}</p></section>` : ""}
     <div class="sheet" id="sheet">
+      ${step === "review" ? `<div class="known">${context}</div>` : ""}
       <div class="msg" id="msg">
         ${back ? `<a class="back" href="#${back}">${icon("back")}Back</a>` : ""}
-        ${step === "review" ? `<div class="known" data-m="context">${context}</div>` : ""}
         ${app.open(s, list)}
       </div>
       ${step === "review" ? `<ol class="notes" id="notes"></ol>` : ""}
       <svg class="lines" id="lines" aria-hidden="true"></svg>
     </div>
-    ${step === "review" ? `<section class="tip"><h2>If this happens to you</h2><p>${esc(s.tip)}</p></section>
-      ${round ? `<div class="next"><button class="btn" id="onward">${nextText(s, round)}</button></div>` : ""}` : ""}
+    ${step === "review" ? `<div class="${round ? "after" : ""}"><section class="tip"><h2>If this happens to you</h2><p>${esc(s.tip)}</p></section>
+      ${round ? `<div class="next"><button class="btn unread" id="more" hidden></button><button class="btn" id="onward">${nextText(s, round)}</button></div>` : ""}</div>` : ""}
     </div>
     ${step === "ask" ? `<section class="ask" id="ask" aria-label="Your answer">
         <div class="known">${context}</div>
@@ -201,7 +201,7 @@ function finish(s, clue) {
   const r = roundOf(s);
   if (!current() && !state.end) state.end = Date.now();
   save();
-  if (r.test == null) { route(); $("verdict").focus({ preventScroll: true }); return; }
+  if (r.test == null) { fresh = s; route(); $("verdict").focus({ preventScroll: true }); return; }
   const next = listOf(r).find(x => !finished(x));
   next ? go("m/" + next.id) : onward();
 }
@@ -271,7 +271,8 @@ function explain(s) {
     notes.forEach(li => li.style.top = "");
     if (!wide()) return;
     const o = sheet.getBoundingClientRect();
-    let y = 16;
+    const known = sheet.querySelector(".known"); // sits above the notes
+    let y = known.offsetTop + known.offsetHeight + 14;
     notes.forEach((li, i) => {
       const el = region(list[i].at), r = [...el.getClientRects()].pop();
       if (!r) return;
@@ -281,8 +282,41 @@ function explain(s) {
       line(el, { x: li.getBoundingClientRect().left - o.left - 2, y: top + 24 }, kind(list[i]), notes.length - i);
     });
     sheet.style.minHeight = y + 10 + "px";
+    notes.forEach((li, i) => li.classList.contains("on") && $("lines").children[i]?.classList.add("on"));
   };
   redraw();
+  if (fresh === s) playNotes(list);
+  fresh = null;
+}
+
+/* Right after an answer, the four parts are explained one at a time: the box, the line, then the note.
+   Notes further down wait until the player scrolls to them, and a button says how many are left. */
+let fresh = null;
+function playNotes(list) {
+  const sheet = $("sheet"), notes = [...$("notes").children], marks = list.map(n => region(n.at)), seen = new Set();
+  let busy = true;
+  if (!calm()) sheet.classList.add("playing");
+  const next = () => {
+    if (!sheet.isConnected) return; // the player has moved on
+    const i = notes.findIndex((li, k) => seen.has(li) && !li.classList.contains("on"));
+    busy = i >= 0;
+    if (!busy) return;
+    [marks[i], notes[i], $("lines").children[i]].forEach(e => e && e.classList.add("on"));
+    setTimeout(next, 750);
+  };
+  const eye = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) { seen.add(e.target); eye.unobserve(e.target); } });
+    if (!busy) next();
+    const left = notes.length - seen.size;
+    if (!$("more")) return; // the guide has no bar
+    $("more").hidden = !left;
+    $("more").innerHTML = `${left} ${left === 1 ? "note" : "notes"} below${icon("back")}`;
+  }, { threshold: .5, rootMargin: "0px 0px -100px 0px" }); // 100px: the bar with the Next button
+  if ($("more")) $("more").onclick = () => notes.find(li => !seen.has(li))?.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" });
+  notes.forEach(li => eye.observe(li));
+  // Without lines the notes are below the message, so its boxes don't wait for them
+  if (!wide()) marks.forEach((m, i) => setTimeout(() => m.classList.add("on"), 300 + i * 300));
+  setTimeout(next, 600);
 }
 
 new ResizeObserver(() => redraw && redraw()).observe($("panel"));

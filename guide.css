@@ -22,15 +22,8 @@
 @keyframes tap{from{opacity:1;transform:scale(.2)}to{opacity:0;transform:scale(1.5)}}
 
 /* What moves in the page itself. Each plays once. */
-[data-tour=lines] .lines path{stroke-dasharray:1;animation:draw .6s ease-out both}
-[data-tour=lines] .notes li{animation:appear .3s ease-out both}
-[data-tour=lines] :is(.lines path,.notes li):nth-child(1){animation-delay:.3s}
-[data-tour=lines] :is(.lines path,.notes li):nth-child(2){animation-delay:.8s}
-[data-tour=lines] :is(.lines path,.notes li):nth-child(3){animation-delay:1.3s}
-[data-tour=lines] :is(.lines path,.notes li):nth-child(4){animation-delay:1.8s}
-[data-tour=lines] [data-step=clue] .lines path{animation-delay:0s}
+[data-tour=clue] .lines path{stroke-dasharray:1;animation:draw .6s ease-out both}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes appear{from{opacity:0}}
 [data-tour=week] .week li{animation:hop .45s ease-out both}
 [data-tour=week] .week li:nth-child(1){animation-delay:.4s}
 [data-tour=week] .week li:nth-child(2){animation-delay:.55s}

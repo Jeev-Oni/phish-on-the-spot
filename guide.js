@@ -11,8 +11,8 @@ const Guide = (() => {
     { step: "ask", at: "#msg .sender>div,#details", demo: openSender, text: "<b>Look closer.</b> Press “to me” to see the sender's full address." },
     { step: "ask", at: "#msg [data-goes],#msg .goes", demo: checkLink, text: "<b>Check links and files.</b> Point at one or tap it to see where it really goes. Nothing here can harm your device." },
     { step: "ask", at: "#ask .pick", demo: decide, text: "<b>Then decide.</b> Your first answer is final. There's no timer, so take your time." },
-    { step: "clue", at: "#ask", both: "#details,#msg .body", demo: chooseClue, anim: "lines", text: "<b>Choose the clue that helped you most.</b> The message shows a box around the part you choose." },
-    { step: "review", at: "#notes li", both: "#details,#msg .body", anim: "lines", text: "<b>Learn why.</b> Green is a good sign, red is a warning, and gray proves nothing by itself." },
+    { step: "clue", at: "#ask", both: "#details,#msg .body", demo: chooseClue, anim: "clue", text: "<b>Choose the clue that helped you most.</b> The message shows a box around the part you choose." },
+    { step: "review", at: "#notes li", both: "#details,#msg .body", text: "<b>Learn why.</b> Green is a good sign, red is a warning, and gray proves nothing by itself." },
     { step: "review", at: "#week", anim: "week", text: "<b>This is your week.</b> Sunday and Friday are short tests, so their answers wait until the end." },
     { step: "review", at: "#help", anim: "help", text: "<b>Lost or not sure what to do?</b> Press this <b>?</b> button anytime to see this guide again." }
   ];
@@ -85,6 +85,7 @@ const Guide = (() => {
     document.body.dataset.tour = s.anim || "";
     box.querySelector(".pointer").classList.remove("on", "tap");
     practice = ANSWERS[s.step] && { ...ANSWERS[s.step] };
+    if (s.step === "review" && s.both) fresh = PRACTICE; // plays the explanation
     route();
     box.querySelector("p").innerHTML = typeof s.text === "function" ? s.text() : s.text;
     box.querySelector("span").textContent = `${i + 1} of ${STEPS.length}`;

@@ -101,6 +101,7 @@ a{color:inherit;text-decoration:none}
 /* Answer pop-up */
 .ask{position:fixed;right:max(28px,50% - 492px);bottom:24px;width:340px;max-height:calc(100vh - 150px);overflow:auto;background:#1e1f20;border-radius:14px;padding:18px;box-shadow:0 10px 36px rgba(0,0,0,.45);z-index:5}
 .known b{color:var(--buoy)}
+.sheet>.known{padding:12px 16px;border-radius:8px;margin:16px 24px 0;background:var(--chrome)}
 .ask .known{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px;overflow-wrap:break-word}
 .ask h2{font-size:1.12rem;line-height:1.4;margin-bottom:12px;outline:0}
 .ask .pick{display:flex;gap:10px}
@@ -133,10 +134,26 @@ a{color:inherit;text-decoration:none}
 .verdict.good{background:var(--good)}.verdict.bad{background:#8c1d18}
 .verdict h2{font-size:1.35rem;line-height:1.35}
 .verdict p{max-width:75ch;margin-top:4px}
+/* The explanation right after an answer. playNotes() adds "on" to each part in turn. */
+.playing .mark[data-n],.playing .mark[data-n]::before,.playing .notes li,.playing .lines path{transition:all .3s ease-out}
+.playing .mark[data-n]:not(.on){outline-color:transparent!important;outline-offset:12px!important}
+.playing .mark[data-n]:not(.on)::before{transform:scale(0)}
+.playing .lines path{stroke-dasharray:1;transition:stroke-dashoffset .4s .2s ease-in-out}
+.playing .lines path:not(.on){stroke-dashoffset:1}
+.playing .notes li{transition-delay:.45s}
+.playing .notes li:not(.on){opacity:0;transform:translateX(-18px)}
+
 .tip{padding:22px 32px 0}
 .tip h2{font-size:1.1rem;color:var(--buoy)}
 .tip p{max-width:70ch}
-.next{display:flex;gap:12px;padding:22px 32px 32px;background:var(--panel)}
+/* Beside Next: how many notes are still off screen */
+.unread{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;background:var(--buoy);color:#2d2000;white-space:nowrap}
+.unread:hover{background:#ffd97f}
+.unread .ic{width:18px;height:18px;transform:rotate(-90deg)}
+
+/* The Next button never leaves the screen */
+.after{display:contents}
+.next{position:sticky;bottom:0;z-index:3;display:flex;justify-content:flex-end;gap:12px;padding:12px 28px;margin-top:auto;background:var(--raise);border-top:1px solid #5a5d60}
 
 /* Results */
 .results{max-width:700px;padding:44px 32px 64px;margin:0 auto;width:100%}
@@ -160,7 +177,13 @@ textarea{display:block;width:100%;background:var(--panel);border:1px solid var(-
    This keeps the lines short. Chat lists and the browser window need the wider column. */
 @media (min-width:1101px){
   .screen:not(:has(.chats,.rail,.win)) .sheet{grid-template-columns:570px minmax(0,1fr)}
-  .screen:not(:has(.chats,.rail,.win)) .notes li{width:400px}
+  .screen:not(:has(.chats,.rail,.win)) :is(.notes li,.known){width:400px}
+  /* What the player knew sits above the notes, so the message starts higher */
+  .sheet>.known{position:absolute;top:16px;right:28px;width:300px;margin:0}
+  /* The advice shares the bar with the button */
+  .after{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;gap:32px;padding:12px 28px 12px 32px;background:var(--raise);border-top:1px solid #5a5d60}
+  .after .tip{flex:1;padding:0}
+  .after .next{position:static;padding:0;margin:0;border:0;background:none}
 }
 @media (max-width:1100px){
   .sheet{display:block}
@@ -184,7 +207,9 @@ textarea{display:block;width:100%;background:var(--panel);border:1px solid var(-
   .clue label{min-height:44px;margin-bottom:6px}
   .verdict,.tip{padding-left:16px;padding-right:16px}
   .notes{padding:4px 16px 20px}
-  .next{padding:20px 16px 24px}.next .btn{flex:1}
+  .sheet>.known{margin:12px 16px 0}
+  .tip{padding-bottom:20px}
+  .next{padding:10px 16px}.next .btn{flex:1;padding-left:12px;padding-right:12px}
   .results{padding:28px 16px 40px}
   .growth li{grid-template-columns:1fr auto}.growth .pips{grid-row:2;grid-column:1/-1}
   .status{display:none}

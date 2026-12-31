@@ -14,7 +14,7 @@
 
 .screen.email .sheet{--pick:#b36b00;background:#fff;color:var(--ink)}
 .screen.email .msg{padding:14px 32px 40px}
-.screen.email .known{background:#f6f8fa;padding:12px 16px;margin:8px 0 22px;max-width:75ch}
+.screen.email .known{background:#eef1f4;color:var(--ink)}
 .screen.email .known b{color:var(--ink)}
 .screen.email .mail h1{font-size:1.4rem;font-weight:500;line-height:1.35;margin:8px 0 20px}
 .screen.email .sender{display:flex;gap:14px;align-items:flex-start}
