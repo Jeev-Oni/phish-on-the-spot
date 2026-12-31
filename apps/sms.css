@@ -1,0 +1,74 @@
+/* SpotText */
+.screen.sms{--wall:#2c2f32;--side:#1e1f20}
+.screen.sms:not([data-step=review]){background:var(--wall)}
+.screen.sms .desk{flex:1;display:grid;grid-template-columns:300px minmax(0,1fr)}
+.screen.sms .none{background:var(--wall);color:var(--muted);display:grid;place-content:center;justify-items:center;gap:12px}
+.screen.sms .none .ic{width:44px;height:44px;stroke-width:1.2}
+
+/* Chat list */
+.screen.sms .chats{background:var(--side);min-width:0;padding-bottom:24px}
+.screen.sms .chats h1{font-size:1.15rem;font-weight:600;line-height:56px;padding:0 16px}
+.screen.sms .chats li>*{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:11px 16px;min-height:44px}
+.screen.sms .chats a:hover{background:var(--raise)}
+.screen.sms .chats a:focus-visible{outline-offset:-3px}
+.screen.sms .chats [aria-current]{background:var(--raise);box-shadow:inset 4px 0 0 #6fc3cf}
+.screen.sms .face{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#5a5e62;color:#fff;font-size:1.15rem;grid-row:1/3}
+.screen.sms .who{width:auto;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.screen.sms .last{font-size:.94rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;grid-column:2}
+.screen.sms .chats time{font-size:.85rem;color:var(--muted);justify-self:end}
+.screen.sms .chats .res{grid-area:2/3}
+.screen.sms .read .who,.screen.sms .old .who{font-weight:400}
+.screen.sms .read .who,.screen.sms .read .last,.screen.sms .old{color:var(--muted)}
+.screen.sms .more .face{display:none}
+.screen.sms .more .who{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+.screen.sms .more .last{grid-area:1/2/3;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.screen.sms .more time{grid-area:1/3}
+.screen.sms .label{font-size:.88rem;color:var(--muted);margin-top:12px;padding:14px 16px 4px;border-top:1px solid var(--line)}
+.screen.sms .old .face{background:var(--raise)!important;color:var(--muted)}
+
+/* Conversation */
+.screen.sms .sheet{background:var(--wall)}
+.screen.sms .back{margin-left:16px;min-height:56px}
+.screen.sms .msg>.known{background:var(--side);border-radius:8px;padding:12px 16px;margin:16px 28px 4px}
+.screen.sms .talk{min-width:0;padding-bottom:32px}
+.screen.sms .talk header{display:flex;align-items:center;gap:24px;padding:10px 28px;min-height:64px;border-bottom:1px solid var(--line)}
+.screen.sms .talk h1{font-size:1.15rem;font-weight:600;line-height:1.4}
+.screen.sms .thread{padding:20px 28px 0;max-width:680px}
+.screen.sms .day{text-align:center;font-size:.88rem;color:var(--muted);margin:4px 0 14px}
+.screen.sms .new{display:flex;align-items:center;gap:14px;font-size:.88rem;color:#8fd3dc;margin:18px 0 14px}
+.screen.sms .new::before,.screen.sms .new::after{content:"";flex:1;height:1px;background:#3c6d75}
+.screen.sms .bub{width:fit-content;max-width:min(500px,100%);background:#41454a;border-radius:4px 14px 14px 14px;padding:11px 16px 8px;margin-bottom:12px;overflow-wrap:break-word}
+.screen.sms .bub.seen{background:#36393d;color:var(--muted)}
+.screen.sms .latest{scroll-margin:60px 0 24px}
+.screen.sms .bub time{display:block;text-align:right;font-size:.85rem;color:#c3c7cc;margin-top:2px}
+.screen.sms .lnk{color:var(--sky)}
+.screen.sms .bub .goes{margin:8px 0 6px}
+
+/* Outlines on a dark background */
+.screen.sms[data-step=review] .latest p{line-height:2.15}
+.screen.sms .bub .mark[data-n]{margin:0 5px 0 8px} /* room for the number */
+.screen.sms .mark.bad,.screen.sms .lines .bad{--c:#ff8a80}
+.screen.sms .mark.good,.screen.sms .lines .good{--c:#6fd08c}
+.screen.sms .mark.neutral,.screen.sms .lines .neutral{--c:#b4b8bd}
+.screen.sms .mark[data-n]::before{color:#17191b}
+
+@media (min-width:1101px){
+  .screen.sms .talk header{margin-right:-390px} /* the rule runs on under the notes column */
+  .screen.sms .msg:has(.chats){display:grid;grid-template:56px auto 1fr/300px minmax(0,1fr)}
+  .screen.sms .msg:has(.chats) .back{grid-area:1/1;margin:0;padding-left:16px;background:var(--side)}
+  .screen.sms .msg .chats{grid-area:2/1/4}
+  .screen.sms .msg:has(.chats) .known{grid-area:1/2/3}
+  .screen.sms .msg:has(.chats) .talk{grid-area:1/2/4}
+  .screen.sms .msg:has(.chats) .known~.talk{grid-row:3}
+}
+@media (max-width:1100px){
+  .screen.sms .msg .chats{display:none}
+}
+@media (max-width:760px){
+  .screen.sms .desk{display:block;background:var(--side)}
+  .screen.sms .none{display:none}
+  .screen.sms .msg>.known{margin:4px 16px 8px}
+  .screen.sms .back{margin-left:16px;min-height:44px}
+  .screen.sms .talk header{padding:8px 16px}
+  .screen.sms .thread{padding:16px 16px 0}
+}

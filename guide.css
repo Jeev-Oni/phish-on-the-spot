@@ -1,0 +1,13 @@
+/* How to play guide */
+.guide>i{position:fixed;background:rgba(8,28,33,.62);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);z-index:20}
+.guide>u{position:fixed;border:3px solid var(--buoy);z-index:21;pointer-events:none}
+.guide .bubble{position:fixed;z-index:22;width:340px;max-width:calc(100vw - 24px);background:#fff;color:var(--ink);border-radius:12px;padding:20px;outline:0;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.guide .bubble p b:first-child{display:block;font-size:1.15rem;line-height:1.3;margin-bottom:4px}
+.guide .bubble p:has(b:nth-child(2)) b:nth-child(2){font-weight:800}
+.guide .bubble div{display:flex;align-items:center;gap:8px;margin-top:18px}
+.guide .bubble span{margin-right:auto;color:var(--ink2);font-size:.9rem}
+.guide .bubble .btn{padding:8px 18px;background:var(--buoy);color:#2d2000;border-radius:6px}
+.guide .bubble .btn:hover{background:#ffd97f}
+.guide .bubble .btn.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px #afb8c1}
+.guide .bubble .textbtn{margin:0;padding:0 8px;min-height:44px;color:var(--ink2)}
+.guide .bubble :focus-visible{outline-color:#0b57d0}
