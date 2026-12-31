@@ -225,7 +225,7 @@ function line(el, to, cls, lane = 0) {
   const words = el.nextSibling?.textContent.trim() && [...next.getClientRects()].some(n => n.width > 2 && n.top < r.bottom - 4 && n.bottom > r.top + 4 && n.left >= r.right - 2);
   const x = r.right - o.left + 5, y = (words ? r.bottom + 4 : r.top + r.height / 2) - o.top;
   const ty = Math.abs(to.y - y) < 14 ? y : to.y;
-  $("lines").insertAdjacentHTML("beforeend", `<path class="${cls}" d="M${x} ${y}H${edge + 6 + lane * 6}V${ty}H${to.x}"/>`);
+  $("lines").insertAdjacentHTML("beforeend", `<path class="${cls}" pathLength="1" d="M${x} ${y}H${edge + 6 + lane * 6}V${ty}H${to.x}"/>`);
 }
 
 function pickClue(s) {
