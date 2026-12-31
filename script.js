@@ -494,23 +494,23 @@ function showResults() {
     catch { $("code").select(); ok = document.execCommand("copy"); }
     $("copy").textContent = ok ? "Copied" : "Select the text above and copy it";
   };
-  $("replay").onclick = () => { newGame(state.name, state.age, state.agree); onward(); };
+  $("replay").onclick = () => { newGame(state.name, { year: state.year, field: state.field, agree: state.agree }); onward(); };
 }
 
 /* ---------- Start ---------- */
 
-function newGame(name, age, agree) {
+function newGame(name, about) { // about: the start page's other answers
   const attempt = state?.name === name ? state.attempt + 1 : 1;
   clock(null);
   const id = crypto.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2); // tells one game from another in the Sheet
-  state = { id, name, age, agree, start: Date.now(), attempt, order: Math.random() < .5 ? "AB" : "BA", answers: {}, time: {}, looked: {}, end: 0 };
+  state = { id, name, ...about, start: Date.now(), attempt, order: Math.random() < .5 ? "AB" : "BA", answers: {}, time: {}, looked: {}, end: 0 };
   shownMoney = WALLET.start;
   save();
 }
 
 $("startForm").onsubmit = ev => {
   ev.preventDefault();
-  newGame($("name").value.trim() || "Player", $("age").value, $("agree").checked);
+  newGame($("name").value.trim() || "Player", { year: $("year").value, field: $("field").value, agree: $("agree").checked });
   Guide.start("day/" + ROUNDS[0].id);
 };
 $("resume").onclick = onward;

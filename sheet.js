@@ -14,7 +14,8 @@ const Sheet = (() => {
     const out = {
       "ID": state.id,
       "Nickname": state.name,
-      "Age group": state.age,
+      "Year level": state.year,
+      "Field of study": state.field,
       "Attempt": state.attempt,
       "Test order": state.order,
       "Started": state.start,

@@ -33,11 +33,16 @@ const MESSAGES = [
   ["web-03", "Student portal login page", "Phishing"],
   ["sms-05", "Promo expiry reminder", "Legit"]
 ];
-const AGES = ["Under 18", "18 to 24", "25 to 34", "35 to 44", "45 to 59", "60 or older", "Prefer not to say"];
+
+// The questions on the start page. Keep the choices the same as in index.html.
+const ABOUT = {
+  "Year level": ["1st year", "2nd year", "3rd year", "4th year or higher", "Not in college"],
+  "Field of study": ["IT or computing", "Engineering", "Business", "Health", "Arts or education", "Other"]
+};
 
 // [column, highest value allowed]. Text columns have no highest value.
 const COLUMNS = [
-  ["ID"], ["Nickname"], ["Age group"], ["Attempt", 1000], ["Test order"], ["Started", 1e14], ["Last saved"],
+  ["ID"], ["Nickname"], ["Year level"], ["Field of study"], ["Attempt", 1000], ["Test order"], ["Started", 1e14], ["Last saved"],
   ["Days finished", 6], ["Finished"],
   ["Warm-up (of 4)", 4], ["Final (of 4)", 4], ["Change", 4], ["Score (of 28)", 28],
   ["Phishing caught (of 15)", 15], ["Legit recognized (of 13)", 13], ["Strongest clue (of 28)", 28],
@@ -69,7 +74,7 @@ const reply = data => ContentService.createTextOutput(JSON.stringify(data)).setM
 /* Anyone can send anything to a web app, so only values the game could have sent are kept */
 function clean(data) {
   if (!/^[\w-]{8,60}$/.test(data["ID"])) throw new Error("No ID");
-  if (AGES.indexOf(data["Age group"]) < 0) throw new Error("Unknown age group");
+  Object.keys(ABOUT).forEach(q => { if (ABOUT[q].indexOf(data[q]) < 0) throw new Error("Unknown choice: " + q); });
   if (["AB", "BA"].indexOf(data["Test order"]) < 0) throw new Error("Unknown test order");
   if (["Yes", "No"].indexOf(data["Finished"]) < 0) throw new Error("Unknown finished value");
   const row = COLUMNS.map(([name, max]) => {
@@ -142,24 +147,27 @@ function setup() {
     ["Average score (of 28)", mean("Score (of 28)"), "", "", "", ""],
     ["Average phishing caught (of 15)", mean("Phishing caught (of 15)"), "", "", "", ""],
     ["Average legit recognized (of 13)", mean("Legit recognized (of 13)"), "", "", "", ""],
-    ["Average wallet left", mean("Wallet left"), "", "", "", ""],
-    ["", "", "", "", "", ""],
-    ["Age group", "Players", "Warm-up", "Final", "Change", "Score"]
+    ["Average wallet left", mean("Wallet left"), "", "", "", ""]
   ];
-  const ageHead = rows.length;
-  AGES.forEach(age => {
-    const group = "," + col("Age group") + ',"' + age + '"';
-    rows.push([age, "=COUNTIFS(" + only + group + ")"].concat(["Warm-up (of 4)", "Final (of 4)", "Change", "Score (of 28)"].map(n => mean(n, group))));
+  const heads = [], tenths = [];
+  Object.keys(ABOUT).forEach(question => {
+    rows.push(["", "", "", "", "", ""], [question, "Players", "Warm-up", "Final", "Change", "Score"]);
+    heads.push(rows.length);
+    ABOUT[question].forEach(choice => {
+      const group = "," + col(question) + ',"' + choice + '"';
+      rows.push([choice, "=COUNTIFS(" + only + group + ")"].concat(["Warm-up (of 4)", "Final (of 4)", "Change", "Score (of 28)"].map(n => mean(n, group))));
+    });
+    tenths.push([heads[heads.length - 1] + 1, ABOUT[question].length]);
   });
   rows.push(["", "", "", "", "", ""], ["Message", "Answer", "Got it right", "ID", "", ""]);
   const messageHead = rows.length;
   MESSAGES.forEach(m => rows.push([m[1], m[2], mean(m[0]), m[0], "", ""]));
   sheet.getRange(1, 1, rows.length, 6).setValues(rows);
   sheet.getRange(1, 1).setFontWeight("bold").setFontSize(14);
-  [ageHead, messageHead].forEach(r => sheet.getRange(r, 1, 1, 6).setFontWeight("bold"));
+  heads.concat(messageHead).forEach(r => sheet.getRange(r, 1, 1, 6).setFontWeight("bold"));
   sheet.getRange(6, 2, 10, 1).setNumberFormat("0.0");
   sheet.getRange(9, 2, 3, 1).setNumberFormat("0");
-  sheet.getRange(ageHead + 1, 3, AGES.length, 4).setNumberFormat("0.0");
+  tenths.forEach(([row, size]) => sheet.getRange(row, 3, size, 4).setNumberFormat("0.0"));
   sheet.getRange(messageHead + 1, 3, MESSAGES.length, 1).setNumberFormat("0%");
   sheet.setColumnWidth(1, 280);
 }
