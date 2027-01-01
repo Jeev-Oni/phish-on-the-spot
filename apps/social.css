@@ -86,7 +86,7 @@
 @media (max-height:780px){
   .screen.social .cover{display:none}
   .screen.social .card .face{top:10px;width:56px;height:56px;font-size:1.5rem;box-shadow:none}
-  .screen.social .card{padding-left:90px}
+  .screen.social .card{min-height:76px;align-content:center;padding-left:90px}
   .screen.social #facts{gap:6px}
 }
 @media (max-height:780px) and (min-width:761px){

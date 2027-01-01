@@ -34,20 +34,24 @@ const MESSAGES = [
   ["sms-05", "Promo expiry reminder", "Legit"]
 ];
 
-// The questions on the start page. Keep the choices the same as in index.html.
-const ABOUT = {
-  "Year level": ["1st year", "2nd year", "3rd year", "4th year or higher", "Not in college"],
-  "Field of study": ["IT or computing", "Engineering", "Business", "Health", "Arts or education", "Other"]
-};
+// The age groups on the start page. Keep them the same as in index.html.
+// "Under 18" is left out on purpose: those results are never saved.
+const AGES = ["18 to 24", "25 to 34", "35 to 44", "45 to 59", "60 and up"];
+
+// Every player gets 6 messages of each kind from Monday to Friday.
+// A player failed a category when this many or more of the 6 were wrong.
+const CATEGORIES = ["Email", "Text messages", "Social media", "Websites"];
+const FAILED = 3;
+const wrong = category => category + " wrong (of 6)";
 
 // [column, highest value allowed]. Text columns have no highest value.
 const COLUMNS = [
-  ["ID"], ["Nickname"], ["Year level"], ["Field of study"], ["Attempt", 1000], ["Test order"], ["Started", 1e14], ["Last saved"],
+  ["ID"], ["Nickname"], ["Age group"], ["Attempt", 1000], ["Test order"], ["Started", 1e14], ["Last saved"],
   ["Days finished", 6], ["Finished"],
   ["Warm-up (of 4)", 4], ["Final (of 4)", 4], ["Change", 4], ["Score (of 28)", 28],
   ["Phishing caught (of 15)", 15], ["Legit recognized (of 13)", 13], ["Strongest clue (of 28)", 28],
   ["Wallet left", 10000], ["Reading seconds", 1e6], ["Looked closer", 28]
-].concat(MESSAGES.map(m => [m[0], 1]));
+].concat(CATEGORIES.map(c => [wrong(c), 6])).concat(MESSAGES.map(m => [m[0], 1]));
 const NAMES = COLUMNS.map(c => c[0]);
 const MAX_ROWS = 2000; // stops anyone from filling the Sheet
 
@@ -74,7 +78,7 @@ const reply = data => ContentService.createTextOutput(JSON.stringify(data)).setM
 /* Anyone can send anything to a web app, so only values the game could have sent are kept */
 function clean(data) {
   if (!/^[\w-]{8,60}$/.test(data["ID"])) throw new Error("No ID");
-  Object.keys(ABOUT).forEach(q => { if (ABOUT[q].indexOf(data[q]) < 0) throw new Error("Unknown choice: " + q); });
+  if (AGES.indexOf(data["Age group"]) < 0) throw new Error("Unknown age group");
   if (["AB", "BA"].indexOf(data["Test order"]) < 0) throw new Error("Unknown test order");
   if (["Yes", "No"].indexOf(data["Finished"]) < 0) throw new Error("Unknown finished value");
   const row = COLUMNS.map(([name, max]) => {
@@ -113,6 +117,13 @@ function save(row) {
 function responses() {
   const book = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = book.getSheetByName("Responses");
+  // Results saved with other columns are kept in a tab of their own, and a new Responses tab is started
+  if (sheet && sheet.getLastRow() && sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].join() !== NAMES.join()) {
+    let n = 1;
+    while (book.getSheetByName("Responses old " + n)) n++;
+    sheet.setName("Responses old " + n);
+    sheet = null;
+  }
   if (!sheet) sheet = book.insertSheet("Responses");
   if (!sheet.getLastRow()) {
     sheet.getRange(1, 1, 1, NAMES.length).setValues([NAMES]).setFontWeight("bold");
@@ -132,44 +143,84 @@ function setup() {
   // Only first attempts that were finished. A second attempt is made after seeing the answers.
   const only = col("Finished") + ',"Yes",' + col("Attempt") + ",1";
   const mean = (name, more) => '=IFERROR(AVERAGEIFS(' + col(name) + "," + only + (more || "") + '),"")';
-  const rows = [
-    ["Phish on the Spot: summary", "", "", "", "", ""],
-    ["Finished first attempts only", "", "", "", "", ""],
-    ["", "", "", "", "", ""],
-    ["Players who started", "=COUNTIFS(" + col("Attempt") + ",1)", "", "", "", ""],
-    ["Players who finished (target 30)", "=COUNTIFS(" + only + ")", "", "", "", ""],
-    ["Average warm-up (of 4)", mean("Warm-up (of 4)"), "", "", "", ""],
-    ["Average final (of 4)", mean("Final (of 4)"), "", "", "", ""],
-    ["Average change", mean("Change"), "", "", "", ""],
-    ["Players who improved", "=COUNTIFS(" + only + "," + col("Change") + ',">0")', "", "", "", ""],
-    ["Players who stayed the same", "=COUNTIFS(" + only + "," + col("Change") + ",0)", "", "", "", ""],
-    ["Players who did worse", "=COUNTIFS(" + only + "," + col("Change") + ',"<0")', "", "", "", ""],
-    ["Average score (of 28)", mean("Score (of 28)"), "", "", "", ""],
-    ["Average phishing caught (of 15)", mean("Phishing caught (of 15)"), "", "", "", ""],
-    ["Average legit recognized (of 13)", mean("Legit recognized (of 13)"), "", "", "", ""],
-    ["Average wallet left", mean("Wallet left"), "", "", "", ""]
-  ];
-  const heads = [], tenths = [];
-  Object.keys(ABOUT).forEach(question => {
-    rows.push(["", "", "", "", "", ""], [question, "Players", "Warm-up", "Final", "Change", "Score"]);
-    heads.push(rows.length);
-    ABOUT[question].forEach(choice => {
-      const group = "," + col(question) + ',"' + choice + '"';
-      rows.push([choice, "=COUNTIFS(" + only + group + ")"].concat(["Warm-up (of 4)", "Final (of 4)", "Change", "Score (of 28)"].map(n => mean(n, group))));
-    });
-    tenths.push([heads[heads.length - 1] + 1, ABOUT[question].length]);
+  const rows = [], bold = [], ONE = "0.0", WHOLE = "0", PERCENT = "0%";
+  const formats = []; // [first row, first column, rows, columns, format]
+  const WIDTH = 7;
+  const add = (...cells) => { rows.push(cells.concat(Array(WIDTH - cells.length).fill(""))); return rows.length; };
+  const title = (...cells) => bold.push(add(...cells));
+  const inAge = age => "," + col("Age group") + ',"' + age + '"';
+
+  title("Phish on the Spot: summary");
+  add("Finished first attempts only");
+  add();
+  add("Players who started", "=COUNTIFS(" + col("Attempt") + ",1)");
+  add("Players who finished (target 30)", "=COUNTIFS(" + only + ")");
+  const first = add("Average warm-up (of 4)", mean("Warm-up (of 4)"));
+  add("Average final (of 4)", mean("Final (of 4)"));
+  add("Average change", mean("Change"));
+  const counts = add("Players who improved", "=COUNTIFS(" + only + "," + col("Change") + ',">0")');
+  add("Players who stayed the same", "=COUNTIFS(" + only + "," + col("Change") + ",0)");
+  add("Players who did worse", "=COUNTIFS(" + only + "," + col("Change") + ',"<0")');
+  add("Average score (of 28)", mean("Score (of 28)"));
+  add("Average phishing caught (of 15)", mean("Phishing caught (of 15)"));
+  add("Average legit recognized (of 13)", mean("Legit recognized (of 13)"));
+  const end = add("Average wallet left", mean("Wallet left"));
+  formats.push([first, 2, end - first + 1, 1, ONE], [counts, 2, 3, 1, WHOLE]);
+
+  // Which age group fails which category. "who" is a filter for one age group, or empty for everyone.
+  const groups = AGES.map(age => [age, inAge(age)]).concat([["Everyone", ""]]);
+  const players = who => "=COUNTIFS(" + only + who + ")";
+  const failed = (c, who) => "COUNTIFS(" + only + who + "," + col(wrong(c)) + ',">=' + FAILED + '")';
+  // The headings of the highest values, or "None" when every value is 0
+  const highest = (empty, values, names) => "=IF(" + empty + '=0,"",IF(MAX(' + values + ')=0,"None",TEXTJOIN(", ",TRUE,FILTER(' + names + "," + values + "=MAX(" + values + ")))))";
+
+  add();
+  title("Phishing failure index, Monday to Friday");
+  add("The share of each age group that failed. Failed means " + FAILED + " or more of the 6 messages were wrong: a scam was trusted or a real message was doubted.");
+  const head = add("Age group", "Players", ...CATEGORIES, "Failed most");
+  bold.push(head);
+  const top = head + 1, last = head + AGES.length, everyone = last + 1;
+  groups.forEach(([name, who], i) => {
+    const r = top + i, values = "C" + r + ":F" + r;
+    add(name, players(who), ...CATEGORIES.map(c => "=IF(B" + r + '=0,"",' + failed(c, who) + "/B" + r + ")"), highest("B" + r, values, "$C$" + head + ":$F$" + head));
   });
-  rows.push(["", "", "", "", "", ""], ["Message", "Answer", "Got it right", "ID", "", ""]);
-  const messageHead = rows.length;
-  MESSAGES.forEach(m => rows.push([m[1], m[2], mean(m[0]), m[0], "", ""]));
-  sheet.getRange(1, 1, rows.length, 6).setValues(rows);
-  sheet.getRange(1, 1).setFontWeight("bold").setFontSize(14);
-  heads.concat(messageHead).forEach(r => sheet.getRange(r, 1, 1, 6).setFontWeight("bold"));
-  sheet.getRange(6, 2, 10, 1).setNumberFormat("0.0");
-  sheet.getRange(9, 2, 3, 1).setNumberFormat("0");
-  tenths.forEach(([row, size]) => sheet.getRange(row, 3, size, 4).setNumberFormat("0.0"));
-  sheet.getRange(messageHead + 1, 3, MESSAGES.length, 1).setNumberFormat("0%");
+  add("Age group that failed most", "", ...["C", "D", "E", "F"].map(a => highest("$B$" + everyone, a + top + ":" + a + last, "$A$" + top + ":$A$" + last)));
+  formats.push([top, 3, groups.length, 4, PERCENT]);
+  const index = sheet.getRange(top, 3, groups.length, 4);
+
+  add();
+  title("How many players failed");
+  bold.push(add("Age group", "Players", ...CATEGORIES));
+  groups.forEach(([name, who]) => add(name, players(who), ...CATEGORIES.map(c => "=" + failed(c, who))));
+
+  add();
+  title("Average share of messages answered wrong");
+  bold.push(add("Age group", "Players", ...CATEGORIES));
+  formats.push([rows.length + 1, 3, groups.length, 4, PERCENT]);
+  groups.forEach(([name, who]) => add(name, players(who), ...CATEGORIES.map(c => "=IFERROR(AVERAGEIFS(" + col(wrong(c)) + "," + only + who + ')/6,"")')));
+
+  add();
+  title("Before and after");
+  bold.push(add("Age group", "Players", "Warm-up", "Final", "Change", "Score"));
+  formats.push([rows.length + 1, 3, groups.length, 4, ONE]);
+  groups.forEach(([name, who]) => add(name, players(who), ...["Warm-up (of 4)", "Final (of 4)", "Change", "Score (of 28)"].map(n => mean(n, who))));
+
+  add();
+  bold.push(add("Message", "Answer", "Got it right", "ID"));
+  formats.push([rows.length + 1, 3, MESSAGES.length, 1, PERCENT]);
+  MESSAGES.forEach(m => add(m[1], m[2], mean(m[0]), m[0]));
+
+  // Whole numbers unless "formats" says otherwise, so no format from an earlier Summary stays behind
+  sheet.getRange(1, 1, rows.length, WIDTH).setValues(rows).setNumberFormat(WHOLE);
+  bold.forEach(r => sheet.getRange(r, 1, 1, WIDTH).setFontWeight("bold"));
+  sheet.getRange(1, 1).setFontSize(14);
+  formats.forEach(([r, c, h, w, format]) => sheet.getRange(r, c, h, w).setNumberFormat(format));
+  // The higher the index, the redder the cell
+  const kind = SpreadsheetApp.InterpolationType.NUMBER;
+  sheet.setConditionalFormatRules([SpreadsheetApp.newConditionalFormatRule()
+    .setGradientMinpointWithValue("#ffffff", kind, "0").setGradientMaxpointWithValue("#e67c73", kind, "1").setRanges([index]).build()]);
   sheet.setColumnWidth(1, 280);
+  sheet.setColumnWidths(2, WIDTH - 1, 130);
 }
 
 function letter(n) { let s = ""; for (; n; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; }

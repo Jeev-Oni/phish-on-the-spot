@@ -14,8 +14,7 @@ const Sheet = (() => {
     const out = {
       "ID": state.id,
       "Nickname": state.name,
-      "Year level": state.year,
-      "Field of study": state.field,
+      "Age group": state.age,
       "Attempt": state.attempt,
       "Test order": state.order,
       "Started": state.start,
@@ -34,6 +33,7 @@ const Sheet = (() => {
       "Strongest clue (of 28)": count(all, s => correct(s) && answerOf(s).clue === s.best),
       "Wallet left": money()
     });
+    if (!current()) required.filter(r => r.app).forEach(r => out[r.title + " wrong (of 6)"] = wrongIn(r.app));
     all.filter(finished).forEach(s => out[s.id] = correct(s) ? 1 : 0);
     return out;
   }
@@ -44,8 +44,9 @@ const Sheet = (() => {
     if (!on() || sending || !days || game.saved === days) return;
     sending = true; failed = false; show();
     try {
-      // Sent as plain text because Apps Script can't answer the extra check browsers make for JSON
-      const res = await fetch(config.url, { method: "POST", body: JSON.stringify(row()), signal: AbortSignal.timeout(25000) });
+      // Sent as plain text because Apps Script can't answer the extra check browsers make for JSON.
+      // "keepalive" lets it finish even if the player closes the page right away.
+      const res = await fetch(config.url, { method: "POST", body: JSON.stringify(row()), keepalive: true, signal: AbortSignal.timeout(25000) });
       if (!(await res.json()).ok) throw 0;
       game.saved = days;
       if (state === game) save();

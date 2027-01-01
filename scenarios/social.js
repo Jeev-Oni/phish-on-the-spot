@@ -60,7 +60,7 @@ SCENARIOS.push(
     ],
     best: "fee",
     explanation: "Scammers look for people who are open to work. They offer an easy job, then ask for money before it starts.",
-    loss: "You put down ₱500 for the training kit, and the job never existed.",
+    loss: "You paid part of the training kit fee, and the job never existed.",
     tip: "Never pay to get a job. Look up the company yourself and ask them if the job is real."
   },
   {

@@ -30,16 +30,15 @@
   <div class="intro">
     <h1>Phish on the Spot</h1>
     <p>One school week, 28 messages. Some are real and some are scams. Look at the evidence and keep your ₱10,000 safe.</p>
-    <form id="startForm">
+    <form id="startForm" novalidate>
       <div class="fields">
-        <div><label for="name">Your nickname</label><input id="name" type="text" maxlength="20" autocomplete="off" required></div>
-        <div><label for="year">Your year level</label><select id="year" required><option value="" hidden></option><option>1st year</option><option>2nd year</option><option>3rd year</option><option>4th year or higher</option><option>Not in college</option></select></div>
-        <div><label for="field">Your field of study</label><select id="field" required><option value="" hidden></option><option>IT or computing</option><option>Engineering</option><option>Business</option><option>Health</option><option>Arts or education</option><option>Other</option></select></div>
+        <div><label for="name">Your nickname</label><input id="name" type="text" maxlength="20" autocomplete="off" required aria-describedby="nameError"><p class="err" id="nameError"></p></div>
+        <div><label for="age">Your age group</label><select id="age" required aria-describedby="ageError"><option value="" hidden>Choose one</option><option>Under 18</option><option>18 to 24</option><option>25 to 34</option><option>35 to 44</option><option>45 to 59</option><option>60 and up</option></select><p class="err" id="ageError"></p></div>
       </div>
       <label class="agree"><input type="checkbox" id="agree"><span>Save these details and my game results for a class study. You can still play without this.</span></label>
-      <button class="btn">Start the week</button>
+      <p class="agree" id="minor" hidden>You can play the whole game. Results are saved only for players who are 18 or older.</p>
+      <div class="begin"><button class="btn">Start the week</button><button type="button" class="textbtn" id="resume" hidden>Continue your last game</button></div>
     </form>
-    <button class="textbtn" id="resume" hidden>Continue your last game</button>
   </div>
   <figure class="sample">
     <div class="paper"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><b>KabayanPay Support</b><span>support@kabayanpay<mark>-verify</mark>.com</span></div>

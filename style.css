@@ -6,6 +6,8 @@
   --text:var(--white); --muted:#a9bdc6; --foam:#e6e6f7; --haze:#a5a0dc;
   --ink:#1f2328; --ink2:#57606a;
   --bad:#b3261e; --bad-bg:#fde7e5; --good:#146c2e; --good-bg:#def3e2; --gray:#57606a; --gray-bg:#eaeef2;
+  /* Everything that can be pressed or filled in has the small corner. Boxes that float have the large one. */
+  --r:8px; --R:14px; --glow:#ffc580;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -17,16 +19,19 @@ body{margin:0;background:var(--night);color:var(--text);font:16px/1.55 "Segoe UI
 body[data-page=start],body[data-page=day]{background:var(--indigo)}
 h1,h2,p,ul,ol,dl,dd,figure{margin:0}
 ul,ol{padding:0;list-style:none}
-button,input,textarea{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer}
 a,button,label{touch-action:manipulation}
+:is(.btn,.help,.pick button,.clue label){transition:background-color .15s,filter .15s}
 :is(.btn,.help,.pick button,.clue label):active{filter:brightness(.88)}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.btn{display:inline-block;background:var(--orange);color:var(--night);font-weight:600;border-radius:24px;padding:10px 24px;min-height:44px;text-align:center}
-.btn:hover{background:#ffc580}
+.btn{display:inline-block;background:var(--orange);color:var(--night);font-weight:600;border-radius:var(--r);padding:10px 24px;min-height:44px;text-align:center}
+.btn:hover{background:var(--glow)}
 .btn.ghost{background:none;color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.btn.ghost:hover{background:var(--raise)}
+.btn:disabled{opacity:.45;pointer-events:none}
 .btn.small{min-height:0;padding:5px 16px}
 
 /* Start */
@@ -34,17 +39,24 @@ a{color:inherit;text-decoration:none}
 .start h1{font:900 clamp(3rem,min(8vw,13vh),5.6rem)/.92 "Segoe UI Black","Arial Black",Roboto,sans-serif;letter-spacing:-.035em;max-width:7ch}
 .intro>p{font-size:1.2rem;max-width:38ch;margin:16px 0 18px;color:var(--foam)}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:460px}
-.fields div:first-child{grid-column:1/-1}
 .fields label{display:block;font-weight:600;margin-bottom:6px}
-.fields :is(input,select){width:100%;height:46px;background:#fff;color:var(--ink);border:0;border-radius:6px;padding:0 14px}
+.fields :is(input,select){width:100%;height:46px;background-color:#fff;color:var(--ink);border:0;border-radius:var(--r);padding:0 14px}
+.fields select{appearance:none;padding-right:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2357606a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 12px center/20px no-repeat}
+.fields select:invalid{color:var(--ink2)} /* nothing chosen yet */
+.fields option{color:var(--ink)}
+.fields [aria-invalid=true]{box-shadow:0 0 0 3px #ffb4ab}
+.fields .err{margin-top:6px;color:#ffdad5;font-size:.94rem;font-weight:600;line-height:1.35}
+.fields .err:empty{display:none}
 .agree{display:flex;gap:12px;align-items:flex-start;max-width:460px;min-height:44px;margin:16px 0;color:var(--foam);line-height:1.4;cursor:pointer}
-.agree input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--teal)}
-.start .btn{background:var(--orange);color:var(--night);border-radius:6px}
-.start .btn:hover{background:#ffc580}
+p.agree{cursor:auto}
+.agree input{appearance:none;width:22px;height:22px;margin:0;flex:none;border-radius:6px;background:#fff}
+.agree input:checked{background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23070708' stroke-width='3.500' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.500l4.500 4.500L19 7.500'/%3E%3C/svg%3E") center/18px no-repeat}
+.begin{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px}
 .start :focus-visible{outline-color:#fff}
-.textbtn{text-decoration:underline;margin-top:16px;padding:6px 0}
+.textbtn{text-decoration:underline;padding:6px 0;min-height:44px}
 .paper{background:#fff;color:var(--ink);padding:22px 24px;transform:rotate(-2deg);font-size:1.12rem}
 .paper{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 16px}
+.paper mark{white-space:nowrap}
 .paper .ic{width:46px;height:46px;grid-row:1/3;margin:0}
 .paper b,.paper span{display:block;overflow-wrap:anywhere}
 .paper mark{background:var(--bad-bg);color:var(--bad);font-weight:700;box-shadow:0 3px 0 var(--bad)}
@@ -69,8 +81,9 @@ a{color:inherit;text-decoration:none}
 .week i{font-style:normal}
 .week small{font-size:.8rem;font-weight:400}
 .week .here>*{color:#fff;font-weight:700;box-shadow:inset 0 -4px 0 var(--orange)}
-.help{width:44px;height:44px;border-radius:50%;background:var(--orange);color:var(--night);font-weight:800;font-size:1.25rem;flex:none}
-.help:hover{background:#ffc580}
+/* As tall as the wallet beside it. The clear border keeps the tap area at 44px. */
+.help{width:44px;height:44px;border:6px solid transparent;border-radius:50%;background:var(--orange) padding-box;color:var(--night);font-weight:800;font-size:1.1rem;line-height:1;flex:none}
+.help:hover{background-color:var(--glow)}
 /* The wallet. On small screens it sits in the app's bar instead. */
 .wallet{position:relative;display:flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 10px;border-radius:16px;background:var(--night);color:#fff;flex:none;font-variant-numeric:tabular-nums;transition:background .3s}
 .wallet .ic{width:20px;height:20px;color:var(--orange)}
@@ -92,8 +105,6 @@ a{color:inherit;text-decoration:none}
 .daycard h1{font:900 clamp(3.2rem,13vw,9rem)/.95 "Segoe UI Black","Arial Black",Roboto,sans-serif;letter-spacing:-.04em;margin-left:-.05em}
 .daycard p{font-size:1.25rem;max-width:44ch;margin:20px 0 28px}
 .daycard .last{color:var(--foam);font-size:1rem;margin:0 0 20px}
-.daycard .btn{background:var(--orange);color:var(--night);border-radius:6px}
-.daycard .btn:hover{background:#ffc580}
 .daycard :focus-visible{outline-color:#fff}
 
 /* The app being imitated */
@@ -102,6 +113,7 @@ a{color:inherit;text-decoration:none}
 .appbar b{font-size:1.15rem;font-weight:500}
 .appbar .count{margin-left:auto;color:var(--muted)}
 .screen{flex:1;background:var(--panel);display:flex;flex-direction:column}
+.screen:is(.email,.web)[data-step]{background:#fff} /* also behind the answer pop-up's corners */
 .res{font-size:.88rem;font-weight:600;flex:none}
 .res.good{color:#81d695}.res.bad{color:#ffa79f}
 .back{display:flex;align-items:center;gap:8px;min-height:44px;padding-right:16px}
@@ -121,34 +133,33 @@ a{color:inherit;text-decoration:none}
 .status{position:fixed;left:0;bottom:0;max-width:75vw;background:var(--indigo);color:#fff;padding:4px 12px;font-size:.88rem;border-radius:0 6px 0 0;z-index:6;pointer-events:none;overflow-wrap:anywhere}
 
 /* Answer pop-up */
-.ask{position:fixed;right:max(28px,50% - 492px);bottom:24px;width:340px;max-height:calc(100vh - 150px);overflow:auto;background:var(--night);border-radius:14px;padding:18px;box-shadow:0 10px 36px rgba(0,0,0,.45);z-index:5}
+.ask{position:fixed;right:max(28px,50% - 492px);bottom:24px;width:340px;max-height:calc(100vh - 150px);overflow:auto;background:var(--night);border:1px solid var(--line);border-radius:var(--R);padding:18px;box-shadow:0 10px 36px rgba(0,0,0,.45);z-index:5}
 .known b{color:var(--teal)}
-.sheet>.known{padding:9px 14px;border-radius:14px;background:var(--night);line-height:1.4}
+.sheet>.known{padding:9px 14px;border-radius:var(--R);background:var(--night);line-height:1.4}
 .sheet>.known p{display:inline;margin-left:8px}
 .ask .known{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px;overflow-wrap:break-word}
 .ask h2{font-size:1.12rem;line-height:1.4;margin-bottom:12px;outline:0}
 .ask .pick{display:flex;gap:10px}
-.ask .pick button{flex:1;min-height:46px;border-radius:8px;font-weight:700;color:#fff;background:#1a7f37}
+.ask .pick button{flex:1;min-height:46px;border-radius:var(--r);font-weight:700;color:#fff;background:#1a7f37}
 .ask .pick .bad{background:#c5362c}
 .ask .pick button:hover{filter:brightness(1.12)}
-.clue label{display:flex;align-items:center;gap:12px;min-height:46px;padding:6px 12px;margin-bottom:8px;border-radius:8px;background:var(--raise);cursor:pointer}
+.clue label{display:flex;align-items:center;gap:12px;min-height:46px;padding:6px 12px;margin-bottom:8px;border-radius:var(--r);background:var(--raise);cursor:pointer}
 .clue label:hover{background:var(--hover)}
 .clue label:has(:checked){background:var(--teal);color:var(--night);font-weight:600}
 .clue label:has(:focus-visible){outline:3px solid var(--teal);outline-offset:2px}
-.clue input{accent-color:var(--night);width:18px;height:18px;margin:0;flex:none;outline:0}
+.clue input{appearance:none;width:18px;height:18px;margin:0;flex:none;border:2px solid var(--muted);border-radius:50%;outline:0}
+.clue input:checked{border:5px solid var(--night)}
 .clue .pick{margin-top:6px}
-.clue .pick .btn{flex:1;padding:10px 8px;border-radius:24px;white-space:nowrap}
+.clue .pick .btn{flex:1;padding:10px 8px;white-space:nowrap}
 .clue .pick .btn:not(.ghost){color:var(--night);background:var(--orange)}
-.clue .pick .btn:disabled{background:var(--raise);color:var(--muted)}
 .clue .pick .ghost{color:var(--teal);background:none;font-weight:600}
-.btn:disabled{background:var(--raise);color:var(--muted);cursor:default}
+.clue .pick .ghost:hover{background:var(--raise);filter:none}
 
 /* Boxes, lines and descriptions */
 /* Once the player has answered, every clue is one box on its own row, with its number inside.
    The space for the boxes is always there, so choosing a clue doesn't move the text. */
 .msg .part.part{position:relative;margin:5px 0 5px -11px;padding:2px 8px;border:3px solid transparent;border-radius:9px;line-height:1.4}
 .msg :is(span,button,p).part.part:not(.alert,.addr *,.conn *,#facts *){display:block;width:fit-content;max-width:calc(100% + 11px);text-align:left}
-.msg .part+br{display:none}
 .msg .addr .part.part{display:inline-block;margin:0 2px}
 .msg :is(.cta,.file,.card).part.part{margin:8px 0 10px 6px;padding:8px 18px;border:0;border-radius:6px}
 .msg .file.part.part{min-height:44px;border:1px solid #afb8c1}
@@ -168,7 +179,7 @@ h1 .mark[data-n]::before{top:calc(50% - 11px)}
 :is(.cta,.file,.card).mark[data-n]::before{left:10px;top:calc(50% - 11px);box-shadow:0 0 0 2px #fff}
 .lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke-width:3;stroke-linejoin:round;z-index:2}
 .lines path{stroke:var(--c)}
-.notes li{display:flex;gap:10px;padding:7px 12px;border:2px solid var(--c);border-radius:14px;background:var(--bad-bg);color:var(--ink);line-height:1.4}
+.notes li{display:flex;gap:10px;padding:7px 12px;border:2px solid var(--c);border-radius:var(--R);background:var(--bad-bg);color:var(--ink);line-height:1.4}
 .notes .good{background:var(--good-bg)}
 .notes .neutral{background:var(--gray-bg)}
 .notes .num{flex:none}
@@ -199,7 +210,7 @@ h1 .mark[data-n]::before{top:calc(50% - 11px)}
 /* Results */
 .purse{margin:20px 0 24px}
 .purse b{font-size:2.2rem;line-height:1.2;color:var(--orange)}
-.purse>i{display:block;height:14px;margin:8px 0 10px;border-radius:7px;background:#8c1d18;overflow:hidden}
+.purse>i{display:block;height:12px;margin:8px 0 10px;border-radius:6px;background:#8c1d18;overflow:hidden}
 .purse i i{display:block;height:100%;background:var(--orange)}
 .results{max-width:700px;padding:44px 32px 64px;margin:0 auto;width:100%}
 .results h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;margin-bottom:12px;overflow-wrap:anywhere}
@@ -207,7 +218,7 @@ h1 .mark[data-n]::before{top:calc(50% - 11px)}
 .growth{margin:28px 0 12px}
 .growth li{display:grid;grid-template-columns:150px 1fr auto;align-items:center;gap:16px;padding:8px 0}
 .pips{display:flex;gap:6px}
-.pips i{flex:1;max-width:72px;height:20px;background:var(--raise)}
+.pips i{flex:1;height:12px;border-radius:4px;background:var(--raise)}
 .pips .on{background:var(--teal)}
 .split{display:flex;gap:40px;margin-top:28px}
 .split dt{color:var(--muted)}
@@ -215,14 +226,14 @@ h1 .mark[data-n]::before{top:calc(50% - 11px)}
 .results h3{font-size:1rem;color:var(--muted);font-weight:600}
 .tests{display:grid;grid-template-columns:1fr 1fr;gap:16px 40px;margin-top:12px}
 #mine{margin-bottom:24px}#mine .btn{margin-top:14px}
-#saved{margin:0 0 16px;padding:10px 16px;border-radius:10px;background:var(--panel)}
+#saved{margin:0 0 16px;padding:10px 16px;border-radius:var(--r);background:var(--panel)}
 #saved.ok{background:var(--good);color:#fff}
 #saved.no{background:#5c2b28}
 #saved .btn{margin-left:8px;min-height:44px}
 .again li{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line)}
 .again a{padding:11px 0;color:var(--teal);text-decoration:underline}
 .again span{color:var(--muted);flex:none}
-textarea{display:block;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;resize:none}
+textarea{display:block;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;resize:none;field-sizing:content;overflow-wrap:anywhere}
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
 
 /* Wide screens: a message with nothing beside it stays narrow, with the descriptions right next to it.
@@ -252,7 +263,7 @@ textarea{display:block;width:100%;background:var(--panel);border:1px solid var(-
   .screen[data-step=review]{padding-bottom:200px}
   .sheet>.known{order:1;margin:0 24px 20px}
   .after{position:fixed;left:0;right:0;bottom:0;z-index:3}
-  .next{position:static}
+  .after .next{position:static}
   .notes{position:fixed;left:0;right:0;bottom:65px;z-index:3}
   .notes li{margin:0 12px 10px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.4)}
   .tip{padding:14px 24px;border-top:1px solid var(--line)}
@@ -273,6 +284,8 @@ textarea{display:block;width:100%;background:var(--panel);border:1px solid var(-
   .start{grid-template-columns:minmax(0,1fr);gap:36px;padding-top:36px}
   .days{grid-template-columns:repeat(3,1fr)}
   .sample svg{margin-bottom:6px}
+  .paper{padding:18px 16px;gap:0 12px;font-size:1rem}
+  .paper .ic{width:38px;height:38px}
   .gamebar{padding:0 4px;gap:2px}
   .home{width:44px;justify-content:center}.home span{display:none}
   .week{gap:0;justify-content:space-between;min-width:0}
@@ -282,7 +295,7 @@ textarea{display:block;width:100%;background:var(--panel);border:1px solid var(-
   .appbar{gap:10px;padding:0 16px 0 8px}
   .appbar:not(:has(.back)){padding-left:16px}
   .back{width:44px;justify-content:center;padding:0}.back span{display:none}
-  .ask{left:0;right:0;bottom:0;width:auto;max-height:62vh;border-radius:16px 16px 0 0;padding:14px 16px 16px}
+  .ask{left:0;right:0;bottom:0;width:auto;max-height:62vh;border-width:1px 0 0;border-radius:var(--R) var(--R) 0 0;padding:14px 16px 16px}
   .clue label{min-height:44px;margin-bottom:6px}
   .verdict{display:block;padding:10px 16px}
   .verdict>div{max-width:none}
@@ -308,7 +321,9 @@ textarea{display:block;width:100%;background:var(--panel);border:1px solid var(-
   .notes{left:auto;right:8px;bottom:65px;width:290px}
   .notes li{margin:0 0 8px}
   .after:has(.tip.turn){left:auto;right:0;width:306px}
-  .ask{left:auto;right:8px;bottom:8px;width:290px;max-height:calc(100vh - 124px);padding:12px 14px;border-radius:14px}
+  .ask{left:auto;right:8px;bottom:8px;width:290px;max-height:calc(100vh - 124px);padding:12px 14px;border-width:1px;border-radius:var(--R)}
 }
+/* Small laptops: the whole start page fits without scrolling */
+@media (max-height:700px) and (min-width:761px){.start{padding-top:20px;padding-bottom:8px;row-gap:16px}.start h1{font-size:4rem}}
 /* Short windows: the older messages are only scenery, so they go first */
 @media (max-height:780px){.old,.rows+.tab,.label{display:none!important}}

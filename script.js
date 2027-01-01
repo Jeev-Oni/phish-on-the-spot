@@ -30,6 +30,8 @@ const current = () => required.find(r => !roundDone(r));
 const isOpen = r => r.bonus ? !current() : required.indexOf(r) <= (current() ? required.indexOf(current()) : required.length);
 const canReview = r => r.ids || !current(); // test answers stay hidden until the end
 const count = (list, ok = correct) => list.filter(ok).length;
+// Wrong answers from Monday to Friday in one app. That is always 6 messages: 5 on its own day and 1 on Friday.
+const wrongIn = app => count(required.slice(1).flatMap(listOf), s => s.app === app && !correct(s));
 const go = hash => { if (location.hash === "#" + hash) route(); else location.hash = hash; };
 
 /* ---------- The wallet ---------- */
@@ -203,7 +205,14 @@ function showMessage(s, round) {
         <div class="pick"><button type="button" class="btn ghost" id="change">Change answer</button><button class="btn" id="confirm" disabled>Confirm</button></div>
       </form>` : ""}`;
 
-  if (step !== "ask") { openEverything(); s.notes.forEach(n => region(n.at).classList.add("part")); }
+  if (step !== "ask") {
+    openEverything();
+    s.notes.forEach(n => {
+      const el = region(n.at);
+      el.classList.add("part");
+      if (el.nextSibling?.nodeName === "BR") el.nextSibling.remove(); // each clue gets its own row, so this would leave an empty one
+    });
+  }
   if (step === "ask") $("ask").querySelectorAll("[data-answer]").forEach(b => b.onclick = () => answer(s, b.dataset.answer === "1"));
   if (step === "clue") { pickClue(s); $("change").onclick = () => change(s); }
   fitSheet();
@@ -469,7 +478,7 @@ function showResults() {
     : f < w ? "The last four were harder for you than the first four. Look at the ones you missed."
     : w === warm.length ? "You got all four right both times." : "Same score both times. Look at the ones you missed.";
 
-  const text = `Phish on the Spot\nNickname: ${state.name}\nScore: ${score}/${all.length}\nWallet: ${left}/${WALLET.start}\nWarm-up: ${w}/${warm.length}\nFinal challenge: ${f}/${final.length}\nPhishing caught: ${p}/${phish.length}\nLegit recognized: ${l}/${legit.length}\nStrongest clue picked: ${count(all, s => correct(s) && answerOf(s).clue === s.best)}/${all.length}\nReading time: ${time}\nAttempt: ${state.attempt}\nTest order: ${state.order}\nAnswers: ${SCENARIOS.filter(s => all.includes(s)).map(s => correct(s) ? "Y" : "N").join("")}`;
+  const text = `Phish on the Spot\nNickname: ${state.name}\nAge group: ${state.age}\nScore: ${score}/${all.length}\nWallet: ${left}/${WALLET.start}\nWarm-up: ${w}/${warm.length}\nFinal challenge: ${f}/${final.length}\nPhishing caught: ${p}/${phish.length}\nLegit recognized: ${l}/${legit.length}\nStrongest clue picked: ${count(all, s => correct(s) && answerOf(s).clue === s.best)}/${all.length}\nWrong, Monday to Friday: ${required.filter(r => r.app).map(r => `${r.title} ${wrongIn(r.app)}/6`).join(", ")}\nReading time: ${time}\nAttempt: ${state.attempt}\nTest order: ${state.order}\nAnswers: ${SCENARIOS.filter(s => all.includes(s)).map(s => correct(s) ? "Y" : "N").join("")}`;
   const row = (name, list) => `<li><span>${name}</span><span class="pips" aria-hidden="true">${list.map((s, i) => `<i class="${i < count(list) ? "on" : ""}"></i>`).join("")}</span><b>${count(list)} of ${list.length}</b></li>`;
   const bonus = ROUNDS.find(r => r.bonus);
 
@@ -491,9 +500,9 @@ function showResults() {
     ${week.length ? `<h2>Missed during the week</h2><ul class="again">${week.map(s =>
       `<li><a href="#m/${s.id}">${esc(s.title)}</a><span>It was ${s.isPhishing ? "phishing" : "legit"}</span></li>`).join("")}</ul>` : ""}
     <div id="mine"><h2>Your result as text</h2>
-      <textarea id="code" readonly rows="13" aria-label="Your result">${esc(text)}</textarea>
+      <textarea id="code" readonly rows="17" aria-label="Your result">${esc(text)}</textarea>
       <button class="btn" id="copy">Copy my result</button></div>
-    <div class="acts"><a class="btn ghost" href="#day/${bonus.id}">${roundDone(bonus) ? "Review bonus emails" : "Try ${listOf(bonus).length} bonus emails"}</a><button class="btn ghost" id="replay">Play again</button></div>
+    <div class="acts"><a class="btn ghost" href="#day/${bonus.id}">${roundDone(bonus) ? "Review bonus emails" : `Try ${listOf(bonus).length} bonus emails`}</a><button class="btn ghost" id="replay">Play again</button></div>
   </section>`;
 
   $("copy").onclick = async () => {
@@ -502,7 +511,7 @@ function showResults() {
     catch { $("code").select(); ok = document.execCommand("copy"); }
     $("copy").textContent = ok ? "Copied" : "Select the text above and copy it";
   };
-  $("replay").onclick = () => { newGame(state.name, { year: state.year, field: state.field, agree: state.agree }); onward(); };
+  $("replay").onclick = () => { newGame(state.name, { age: state.age, agree: state.agree }); onward(); };
 }
 
 /* ---------- Start ---------- */
@@ -516,9 +525,29 @@ function newGame(name, about) { // about: the start page's other answers
   save();
 }
 
+const NEEDED = { name: "Enter a nickname.", age: "Choose your age group." };
+function filled(id) {
+  const ok = !!$(id).value.trim();
+  $(id).setAttribute("aria-invalid", !ok);
+  $(id + "Error").textContent = ok ? "" : NEEDED[id];
+  return ok;
+}
+// A message goes away as soon as its question is answered
+Object.keys(NEEDED).forEach(id => $(id).oninput = () => { if ($(id).ariaInvalid === "true") filled(id); });
+
+// Results of players under 18 are never saved, because that would need a parent's permission
+$("age").onchange = () => {
+  const minor = $("age").value === "Under 18";
+  if (minor) $("agree").checked = false;
+  $("agree").parentElement.hidden = minor;
+  $("minor").hidden = !minor;
+};
+
 $("startForm").onsubmit = ev => {
   ev.preventDefault();
-  newGame($("name").value.trim() || "Player", { year: $("year").value, field: $("field").value, agree: $("agree").checked });
+  const empty = Object.keys(NEEDED).filter(id => !filled(id));
+  if (empty.length) return $(empty[0]).focus();
+  newGame($("name").value.trim(), { age: $("age").value, agree: $("agree").checked });
   Guide.start("day/" + ROUNDS[0].id);
 };
 $("resume").onclick = onward;

@@ -39,7 +39,7 @@ body:has(.morning){animation:daybreak 1.5s .7s ease-in-out backwards} /* the str
 .ground .mover .ic{position:absolute;left:50%;top:-25px;width:52px;height:52px;margin-left:-26px;animation:hop-over 1.4s .8s ease-in-out}
 @keyframes travel{from{transform:translateX(calc(var(--from)*100%))}}
 @keyframes hop-over{50%{transform:translateY(-46px) rotate(12deg)}}
-.ground .textbtn{position:absolute;right:max(24px,50% - 496px);bottom:4px;margin:0;min-width:44px;min-height:44px;color:var(--foam)}
+.ground .textbtn{position:absolute;right:max(24px,50% - 496px);bottom:4px;min-width:44px;color:var(--foam)}
 .ground :focus-visible{outline-color:#fff}
 @media (max-width:760px){
   .orbit{left:70%}

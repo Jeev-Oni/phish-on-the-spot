@@ -37,6 +37,7 @@
 
 @media (max-width:760px){
   .screen.email .rows li>*{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:12px 16px}
+  .screen.email .tab{padding-left:16px}
   .screen.email .who{width:auto}
   .screen.email .what{grid-row:2;grid-column:1}
   .screen.email .rows time{grid-row:1;grid-column:2}

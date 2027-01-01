@@ -30,7 +30,7 @@
       evidence: {
         sender: "KabayanPay", time: "7:05 AM",
         before: [{ time: "7:02 AM", text: `${code}<br>${share}<br>${valid}` }],
-        text: `KabayanPay: <span data-m="scare">Someone is trying to send ₱8,500</span> from your wallet.<br>If this wasn't you, <span data-m="reply">reply with the 6-digit code</span> we just sent you <span data-m="cancel">to cancel the transaction.</span>`
+        text: `KabayanPay: <span data-m="scare">Someone is trying to send ₱8,500</span> from your wallet. If this wasn't you, <span data-m="reply">reply with the 6-digit code</span> we just sent you <span data-m="cancel">to cancel the transaction.</span>`
       },
       notes: [
         { at: "from", part: "The chat it arrived in", good: null, text: "Phones group texts by the sender's name, and that name can be faked. A fake text can land right under a real one." },
