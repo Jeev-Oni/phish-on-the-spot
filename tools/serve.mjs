@@ -3,7 +3,7 @@
    npm start      only this computer can open it
    npm run phone  phones on the same Wi-Fi can open it too */
 import { createServer } from "node:http";
-import { watch } from "node:fs";
+import { readFileSync, watch } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { networkInterfaces } from "node:os";
 import { dirname, extname, join, sep } from "node:path";
@@ -14,6 +14,9 @@ let port = Number(process.env.PORT) || 3000;
 const phone = process.argv.includes("--phone"), dev = process.argv.includes("--dev");
 // Only these file types are served
 const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png" };
+
+// The same protection the game has online. Dev is the exception, because it adds a small script to the page.
+const PROTECT = dev ? {} : Object.fromEntries(JSON.parse(readFileSync(join(root, "vercel.json"), "utf8")).headers[0].headers.map(h => [h.key, h.value]));
 
 /* Dev only. Pages listen here for saved files. A style change is swapped in without a reload.
    Anything else reloads the page, which returns to the same message because the game is saved in the tab. */
@@ -38,7 +41,7 @@ if (dev) {
 
 const server = createServer(async (req, res) => {
   const send = (code, body, type = "text/plain") => {
-    res.writeHead(code, { "Content-Type": type + "; charset=utf-8", "Cache-Control": "no-store" });
+    res.writeHead(code, { "Content-Type": type + "; charset=utf-8", "Cache-Control": "no-store", ...PROTECT });
     res.end(body);
   };
   try {

@@ -19,6 +19,15 @@ One row per game, only for players who ticked the box on the start page. The row
 In the message columns (such as `email-04`), 1 is right and 0 is wrong. Summary counts only finished first attempts.
 Results of players under 18 are never saved.
 
+## Keeping the Sheet safe
+
+- In **Share**, use **Restricted** and add only the group as editors. Anyone who can edit the Sheet can also change its script.
+- The permission screen should ask only for the spreadsheet this script is in. That is what `@OnlyCurrentDoc` is for.
+- Opening the web app address never shows results. It can only receive them.
+- The address can be seen by anyone who plays, so a made-up result can still be sent. The script refuses scores that don't match the answers,
+  but it can't know who sent them. Look for odd rows before using the results, such as many games in the same minute.
+- Nicknames are typed by strangers. Don't open a link you see in that column.
+
 ## The phishing failure index
 
 Summary shows which age group fails which category: email, text messages, social media and websites.
@@ -33,6 +42,6 @@ An index from only a few players can change a lot with one more player, so alway
 ## Before the real respondents
 
 - Delete the test rows in **Responses**, but keep the first row.
-- After changing `Code.gs`, paste it again, then **Deploy > Manage deployments > Edit > New version**. The address stays the same.
+- After changing `Code.gs`, paste it again, run **setup**, then **Deploy > Manage deployments > Edit > New version**. The address stays the same.
 - When the columns change, the old results move to a tab named **Responses old 1** and a new **Responses** tab is started. Run **setup** again so Summary uses the new tab.
-- If a scored message is added or removed, change `MESSAGES` in `Code.gs` too.
+- If a scored message is added or removed, change `MESSAGES` in `Code.gs` too. The same goes for the wallet prices in `checkScores`.

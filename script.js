@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const icon = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-const fill = html => html.replaceAll("{name}", esc(state.name));
+const fill = html => html.replaceAll("{name}", () => esc(state.name));
 
 const KEY = "phish-on-the-spot-week";
 const byId = id => id === "practice" ? PRACTICE : SCENARIOS.find(s => s.id === id);

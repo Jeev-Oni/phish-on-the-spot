@@ -2,7 +2,13 @@
    Paste this into Extensions > Apps Script, run "setup" once, then deploy it as a web app.
    Every step is in docs/google-sheet.md. */
 
-// [id, title, answer] of the 28 scored messages. Keep it the same as the game's scenarios.
+/**
+ * Lets this script open only the Sheet it is in, not the owner's other files.
+ * @OnlyCurrentDoc
+ */
+
+// [id, title, answer] of the 28 scored messages. Keep it the same as the game's scenarios:
+// the 20 messages from Monday to Thursday first, then the 4 of test A, then the 4 of test B.
 const MESSAGES = [
   ["email-04", "Order confirmation", "Legit"],
   ["email-01", "Account suspension warning", "Phishing"],
@@ -56,17 +62,21 @@ const NAMES = COLUMNS.map(c => c[0]);
 const MAX_ROWS = 2000; // stops anyone from filling the Sheet
 
 function doPost(e) {
-  const lock = LockService.getScriptLock();
   try {
-    lock.waitLock(20000); // two players can finish at the same moment
     const text = e.postData.contents;
     if (text.length > 5000) throw new Error("Too long");
-    save(clean(JSON.parse(text)));
+    const row = clean(JSON.parse(text)); // bad requests stop here, so they never hold up a real player
+    const lock = LockService.getScriptLock();
+    lock.waitLock(20000); // two players can finish at the same moment
+    try {
+      save(row);
+      SpreadsheetApp.flush(); // finish writing before the next player's turn
+    } finally {
+      lock.releaseLock();
+    }
     return reply({ ok: true });
   } catch (err) {
     return reply({ ok: false, error: String(err.message || err) });
-  } finally {
-    lock.releaseLock();
   }
 }
 
@@ -77,27 +87,52 @@ const reply = data => ContentService.createTextOutput(JSON.stringify(data)).setM
 
 /* Anyone can send anything to a web app, so only values the game could have sent are kept */
 function clean(data) {
-  if (!/^[\w-]{8,60}$/.test(data["ID"])) throw new Error("No ID");
+  if (!/^[A-Za-z0-9][\w-]{7,59}$/.test(data["ID"])) throw new Error("No ID");
   if (AGES.indexOf(data["Age group"]) < 0) throw new Error("Unknown age group");
   if (["AB", "BA"].indexOf(data["Test order"]) < 0) throw new Error("Unknown test order");
   if (["Yes", "No"].indexOf(data["Finished"]) < 0) throw new Error("Unknown finished value");
   const row = COLUMNS.map(([name, max]) => {
     const v = data[name];
     if (v === undefined || v === null) return "";
-    if (max === undefined) return safeText(v);
-    const low = name === "Change" ? -4 : 0;
-    if (typeof v !== "number" || !isFinite(v) || v < low || v > max) throw new Error("Bad value: " + name);
+    if (name === "Nickname") return nickname(v);
+    if (max === undefined) return String(v);
+    const low = name === "Change" ? -4 : name === "Attempt" ? 1 : 0;
+    if (!Number.isInteger(v) || v < low || v > max) throw new Error("Bad value: " + name);
     return v;
   });
+  if ((data["Finished"] === "Yes") !== (data["Days finished"] === 6)) throw new Error("Finished doesn't match the days");
+  if (data["Finished"] === "Yes") checkScores(data);
   if (row[NAMES.indexOf("Started")]) row[NAMES.indexOf("Started")] = new Date(data["Started"]);
   row[NAMES.indexOf("Last saved")] = new Date();
   return row;
 }
 
-// A name like "=1+1" must stay a name and not become a formula
-function safeText(v) {
-  const s = String(v).replace(/[\u0000-\u001f]/g, " ").slice(0, 60);
-  return /^[=+\-@]/.test(s) ? "'" + s : s;
+/* A finished game has all 28 answers, so its scores can be worked out again here.
+   When they don't match, the result was made up. 500 and 100 are the prices in story.js. */
+function checkScores(data) {
+  const count = (list, value) => list.filter(m => data[m[0]] === value).length;
+  const week = MESSAGES.slice(0, 20), a = MESSAGES.slice(20, 24), b = MESSAGES.slice(24);
+  const [warm, final] = data["Test order"] === "AB" ? [a, b] : [b, a];
+  const phishing = MESSAGES.filter(m => m[2] === "Phishing"), legit = MESSAGES.filter(m => m[2] === "Legit");
+  if (count(MESSAGES, 0) + count(MESSAGES, 1) !== MESSAGES.length) throw new Error("Missing answers");
+  const real = {
+    "Warm-up (of 4)": count(warm, 1),
+    "Final (of 4)": count(final, 1),
+    "Change": count(final, 1) - count(warm, 1),
+    "Score (of 28)": count(MESSAGES, 1),
+    "Phishing caught (of 15)": count(phishing, 1),
+    "Legit recognized (of 13)": count(legit, 1),
+    "Wallet left": 10000 - 500 * count(phishing, 0) - 100 * count(legit, 0)
+  };
+  ["email", "sms", "social", "web"].forEach((app, i) =>
+    real[wrong(CATEGORIES[i])] = count(week.concat(final).filter(m => m[0].indexOf(app + "-") === 0), 0));
+  for (const name in real) if (data[name] !== real[name]) throw new Error("Scores don't match: " + name);
+  if (!(data["Strongest clue (of 28)"] <= real["Score (of 28)"])) throw new Error("Scores don't match: clues");
+}
+
+// A name like "=1+1" must not become a formula, here or in Excel after a download. So the signs in front are removed.
+function nickname(v) {
+  return String(v).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/^[\s=+\-@'＝＋－＠]+/, "").trim().slice(0, 20) || "Player";
 }
 
 // One row per game: the first save adds it and later saves replace it
