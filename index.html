@@ -3,44 +3,82 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Safe or Scam! Can you tell?</title>
+<meta name="description" content="A game that teaches you to tell phishing messages from real ones.">
+<title>Phish on the Spot</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%2300beb9'/%3E%3Crect x='5' y='6.700' width='14' height='10.600' rx='1.700' fill='%23070708'/%3E%3Cpath fill='none' stroke='%2300beb9' stroke-width='1' stroke-linecap='butt' stroke-linejoin='round' d='M4.800 6.600L12 12.800l7.200-6.200M10 11.200L5 17.400M14 11.200l5 6.200'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="apps/email.css">
+<link rel="stylesheet" href="apps/sms.css">
+<link rel="stylesheet" href="apps/social.css">
+<link rel="stylesheet" href="apps/web.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="morning.css">
 </head>
 <body>
 
-<section class="screen active" id="start">
-    <h1>Safe or <span class="scam">Scam!</span></h1>
-    <p class="sub">Can you tell? Check the evidence, then make the call.</p>
-    <input id="name" type="text" placeholder="Enter your name" maxlength="30" autocomplete="off">
-    <button class="primary" id="go">Start</button>
-</section>
+<svg hidden>
+  <symbol id="i-mail" viewBox="0 0 24 24"><circle stroke="none" cx="12" cy="12" r="12" fill="#00beb9"/><rect stroke="none" x="5" y="6.700" width="14" height="10.600" rx="1.700" fill="#070708"/><path fill="none" stroke="#00beb9" stroke-width="1" stroke-linecap="butt" stroke-linejoin="round" d="M4.800 6.600L12 12.800l7.200-6.200M10 11.200L5 17.400M14 11.200l5 6.200"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 7a2.500 2.500 0 0 1 2-3h10v3M20 11.500h-4.500a2 2 0 0 0 0 4H20"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-sms" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#00beb9" stroke="none"/><path fill="#070708" stroke="none" d="M7 6h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-5l-4 3v-3H7a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path fill="none" stroke="#00beb9" stroke-width="1.300" stroke-linecap="round" d="M8 9.700h8M8 12.400h5"/></symbol>
+  <symbol id="i-social" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#00beb9" stroke="none"/><circle cx="12" cy="9" r="3.200" fill="#070708" stroke="none"/><path fill="#070708" stroke="none" d="M5.500 18.200c.300-3.300 3-5 6.500-5s6.200 1.700 6.500 5z"/></symbol>
+  <symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#00beb9" stroke="none"/><rect x="5" y="6.500" width="14" height="11" rx="1.700" fill="#070708" stroke="none"/><path fill="none" stroke="#00beb9" stroke-width="1" d="M5 9.800h14M7 8.200h.600M9 8.200h.600"/></symbol>
+</svg>
 
-<section class="screen" id="quiz">
-    <div class="top"><span id="who"></span><span id="count"></span></div>
-    <div class="bar"><i id="prog"></i></div>
-    <p class="ctx" id="ctx"></p>
-    <div class="mock" id="mock"></div>
-    <div class="choices">
-        <button class="btn-scam" id="bScam">Phishing</button>
-        <button class="btn-safe" id="bSafe">Safe</button>
-    </div>
-    <div class="fb" id="fb">
-        <div class="verdict"><span class="stamp" id="stamp"></span><span id="vtext"></span></div>
-        <div class="cl"><h3>Clues to look for</h3><ul id="clues"></ul></div>
-        <div class="ex" id="expl"></div>
-        <button class="primary nx" id="next">Next</button>
-    </div>
-</section>
+<main class="start" id="start" hidden>
+  <div class="intro">
+    <h1>Phish on the Spot</h1>
+    <p>One school week, 28 messages. Some are real and some are scams. Look at the evidence and keep your ₱10,000 safe.</p>
+    <form id="startForm" novalidate>
+      <div class="fields">
+        <div><label for="name">Your nickname</label><input id="name" type="text" maxlength="20" autocomplete="off" required aria-describedby="nameError"><p class="err" id="nameError"></p></div>
+        <div><label for="age">Your age group</label><select id="age" required aria-describedby="ageError"><option value="" hidden>Choose one</option><option>Under 18</option><option>18 to 24</option><option>25 to 34</option><option>35 to 44</option><option>45 to 59</option><option>60 and up</option></select><p class="err" id="ageError"></p></div>
+      </div>
+      <label class="agree"><input type="checkbox" id="agree"><span>Save these details and my game results for a class study. You can still play without this.</span></label>
+      <p class="agree" id="minor" hidden>You can play the whole game. Results are saved only for players who are 18 or older.</p>
+      <div class="begin"><button class="btn">Start the week</button><button type="button" class="textbtn" id="resume" hidden>Continue your last game</button></div>
+    </form>
+  </div>
+  <figure class="sample">
+    <div class="paper"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><b>KabayanPay Support</b><span>support@kabayanpay<mark>-verify</mark>.com</span></div>
+    <svg viewBox="0 0 120 70" aria-hidden="true"><path d="M112 64C70 66 34 48 22 10M14 22L22 8l13 10"/></svg>
+    <figcaption>One extra word makes it someone else's website.</figcaption>
+  </figure>
+  <ol class="days">
+    <li><b>Sunday</b><span>Warm-up</span></li>
+    <li><b>Monday</b><span>Email</span></li>
+    <li><b>Tuesday</b><span>Text messages</span></li>
+    <li><b>Wednesday</b><span>Social media</span></li>
+    <li><b>Thursday</b><span>Websites</span></li>
+    <li><b>Friday</b><span>Final challenge</span></li>
+  </ol>
+</main>
 
-<section class="screen" id="end">
-    <p class="big" id="final"></p>
-    <p class="rank" id="rank"></p>
-    <p class="sub" id="msg"></p>
-    <div class="missed" id="missed"></div>
-    <button class="primary" id="again">Play again</button>
-</section>
+<div class="game" id="game" hidden>
+  <header class="gamebar">
+    <a class="home" href="#start" aria-label="Phish on the Spot, start page"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Phish on the Spot</span></a>
+    <ol class="week" id="week" aria-label="Your week"></ol>
+    <span class="wallet" role="img"></span>
+    <button class="help" id="help" aria-label="How to play" title="How to play">?</button>
+  </header>
+  <main class="panel" id="panel"></main>
+</div>
 
-<script src="scenarios.js"></script>
+<div class="status" id="status" hidden></div>
+<noscript>This game needs JavaScript turned on.</noscript>
+<script src="story.js"></script>
+<script src="scenarios/email.js"></script>
+<script src="scenarios/sms.js"></script>
+<script src="scenarios/social.js"></script>
+<script src="scenarios/web.js"></script>
+<script src="morning.js"></script>
 <script src="script.js"></script>
+<script src="sheet.js"></script>
+<script src="apps/email.js"></script>
+<script src="apps/sms.js"></script>
+<script src="apps/social.js"></script>
+<script src="apps/web.js"></script>
+<script src="guide.js"></script>
 </body>
 </html>

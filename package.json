@@ -1,0 +1,10 @@
+{
+  "name": "phish-on-the-spot",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "dev": "node tools/serve.mjs --dev",
+    "start": "node tools/serve.mjs",
+    "phone": "node tools/serve.mjs --phone"
+  }
+}

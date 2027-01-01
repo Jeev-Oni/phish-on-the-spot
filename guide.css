@@ -1,0 +1,38 @@
+/* How to play guide */
+.guide{--glide:.45s cubic-bezier(.3,.7,.2,1)}
+.guide>i{position:fixed;inset:0;background:rgba(7,7,8,.66);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);z-index:20;transition:clip-path var(--glide)}
+.guide>u{position:fixed;border:3px solid var(--orange);z-index:21;pointer-events:none;transition:left var(--glide),top var(--glide),width var(--glide),height var(--glide),opacity .2s}
+.guide .bubble{transition:left var(--glide),top var(--glide);position:fixed;z-index:22;width:340px;max-width:calc(100vw - 24px);background:#fff;color:var(--ink);border-radius:var(--R);padding:20px;outline:0;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.guide .bubble p b:first-child{display:block;font-size:1.15rem;line-height:1.3;margin-bottom:4px}
+.guide .bubble p:has(b:nth-child(2)) b:nth-child(2){font-weight:800}
+.guide .bubble div{display:flex;align-items:center;gap:8px;margin-top:18px}
+.guide .bubble span{margin-right:auto;color:var(--ink2);font-size:.9rem}
+.guide .bubble .btn{padding:8px 18px}
+.guide .bubble .btn.ghost{color:var(--ink);box-shadow:inset 0 0 0 1px #afb8c1}
+.guide .bubble .btn.ghost:hover{background:var(--gray-bg)}
+.guide .bubble .textbtn{padding:0 8px;color:var(--ink2)}
+.guide .bubble :focus-visible{outline-color:var(--indigo)}
+
+/* The pointer that acts out a step. Its tip is the middle of the picture. */
+.pointer{position:fixed;left:-24px;top:-24px;width:48px;height:48px;z-index:23;pointer-events:none;overflow:visible;opacity:0;transform:translate(50vw,60vh);transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .25s}
+.pointer.on{opacity:1}
+.pointer path{fill:#111;stroke:#fff;stroke-width:2;stroke-linejoin:round}
+.pointer circle{fill:none;stroke:var(--orange);stroke-width:4;opacity:0;transform-origin:24px 24px}
+.pointer.tap circle{animation:tap .5s ease-out}
+@keyframes tap{from{opacity:1;transform:scale(.2)}to{opacity:0;transform:scale(1.5)}}
+
+/* What moves in the page itself. Each plays once. */
+[data-tour=clue] .lines path{stroke-dasharray:1;animation:draw .6s ease-out both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+[data-tour=week] .week li{animation:hop .45s ease-out both}
+[data-tour=week] .week li:nth-child(1){animation-delay:.4s}
+[data-tour=week] .week li:nth-child(2){animation-delay:.55s}
+[data-tour=week] .week li:nth-child(3){animation-delay:.7s}
+[data-tour=week] .week li:nth-child(4){animation-delay:.85s}
+[data-tour=week] .week li:nth-child(5){animation-delay:1s}
+[data-tour=week] .week li:nth-child(6){animation-delay:1.15s}
+@keyframes hop{40%{transform:translateY(-6px)}}
+[data-tour=wallet] .wallet{animation:pulse .7s ease-in-out .4s 2}
+[data-tour=help] .help{animation:pulse .7s ease-in-out .4s 3}
+@keyframes pulse{50%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){.pointer{display:none}[data-tour] *{animation:none!important}}
