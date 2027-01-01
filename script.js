@@ -16,6 +16,7 @@ const byId = id => id === "practice" ? PRACTICE : SCENARIOS.find(s => s.id === i
 let state = null;
 let practice = null; // answers for the guide's practice email, never saved
 try { state = JSON.parse(sessionStorage.getItem(KEY)); } catch {}
+if (!state?.age) state = null; // a game from before the age question can't be saved
 const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
 const answerOf = s => s === PRACTICE ? practice : state.answers[s.id];
@@ -81,8 +82,15 @@ function clock(s) {
 
 let shown = null; // the message on screen
 
+// Many people double-click everything. The second click would press whatever just appeared in the same place.
+let drawn = 0;
+document.addEventListener("click", ev => {
+  if (ev.isTrusted && ev.timeStamp - drawn < 400) { ev.preventDefault(); ev.stopPropagation(); }
+}, true);
+
 function route() {
   Morning.stop();
+  drawn = performance.now();
   const answered = fresh; // explain() clears it
   let [page, id] = location.hash.slice(1).split("/");
   if (!state) page = "start";

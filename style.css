@@ -159,8 +159,12 @@ p.agree{cursor:auto}
 /* Once the player has answered, every clue is one box on its own row, with its number inside.
    The space for the boxes is always there, so choosing a clue doesn't move the text. */
 .msg .part.part{position:relative;margin:5px 0 5px -11px;padding:2px 8px;border:3px solid transparent;border-radius:9px;line-height:1.4}
+.msg .alert.part.part{margin-left:0}
+.msg div.part.part{margin-right:-11px} /* so its boxes stay in line with the ones above */
 .msg :is(span,button,p).part.part:not(.alert,.addr *,.conn *,#facts *){display:block;width:fit-content;max-width:calc(100% + 11px);text-align:left}
 .msg .addr .part.part{display:inline-block;margin:0 2px}
+/* The address must still read as one address while the player chooses a clue */
+.msg .addr .part.part:not([data-n]){padding:2px 3px;margin:0 -1px}
 .msg :is(.cta,.file,.card).part.part{margin:8px 0 10px 6px;padding:8px 18px;border:0;border-radius:6px}
 .msg .file.part.part{min-height:44px;border:1px solid #afb8c1}
 .screen .msg .body table.part{border-collapse:separate;border-spacing:0}

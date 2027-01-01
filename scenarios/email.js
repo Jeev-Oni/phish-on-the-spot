@@ -117,7 +117,7 @@ SCENARIOS.push(
 <p>Your account was just signed in to from a new device.</p>
 <table data-m="details"><tr><td>Device</td><td>Windows computer</td></tr><tr><td>Location</td><td>Manila, Philippines</td></tr><tr><td>Time</td><td>10:15 AM</td></tr></table>
 <p><span data-m="noaction">If this was you, there is nothing else to do.</span></p>
-<p>If not, <button class="lnk" data-m="link" data-goes="https://www.connectly.com/settings/security">review your account activity</button>.</p>`
+<p>If not, <button class="lnk" data-m="link" data-goes="https://www.connectly.com/settings/security">review your account activity</button></p>`
     },
     notes: [
       { at: "from", part: "The sender's address", good: true, text: "The address ends in connectly.com, the real domain." },
